@@ -4,6 +4,12 @@ const path = require('path');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 
+require('./models/User');
+require('./models/Video');
+require('./models/Comment');
+require('./models/Interaction');
+require('./models/Subscription');
+
 const app = express();
 
 // Middleware: parse JSON bodies, serve the frontend
