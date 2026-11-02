@@ -1,4 +1,10 @@
 require('dotenv').config();
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing. Add it to .env');
+  process.exit(1);
+}
+
 const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -23,6 +29,8 @@ app.get('/api/health', (req, res) => {
         database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
     });
 });
+
+app.use('/api/auth', require('./routes/auth'));
 
 const PORT = process.env.PORT || 5000;
 
