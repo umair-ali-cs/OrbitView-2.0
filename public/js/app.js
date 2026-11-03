@@ -1,0 +1,112 @@
+"use strict";
+
+/* ============================================================
+   Router: URL hash -> page.   #home, #history, #watch/123 ...
+   ============================================================ */
+const PROTECTED_PAGES = new Set(["subscriptions", "my-channel", "history", "liked", "settings", "upload"]);
+
+const PAGE_TITLES = {
+    shorts: "Shorts", subscriptions: "Subscriptions", "my-channel": "Your channel",
+    history: "Watch history", liked: "Liked videos", settings: "Settings", upload: "Upload",
+};
+
+// Later phases register their page here: App.register("history", { show(params) { ... } })
+const App = {
+    modules: {},
+    register(name, module) { this.modules[name] = module; },
+};
+
+function parseHash() {
+    const [page, ...params] = location.hash.slice(1).split("/");
+    return { page: page || "home", params };
+}
+
+function showPage(page, params = []) {
+    document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+
+    const section = $(`page-${page}`);
+    if (section) {
+        section.classList.add("active");
+    } else {
+        $("soonTitle").textContent = `${PAGE_TITLES[page] || "This page"} is coming soon`;
+        $("page-soon").classList.add("active");
+    }
+
+    document.querySelectorAll(".sidebar [data-page]").forEach((a) =>
+        a.closest(".nav-item").classList.toggle("nav-item--active", a.dataset.page === page));
+    document.querySelectorAll(".bottom-nav [data-page]").forEach((a) =>
+        a.classList.toggle("bottom-nav__item--active", a.dataset.page === page));
+
+    App.modules[page]?.show?.(params);
+    window.scrollTo(0, 0);
+}
+
+function goHome() {
+    history.replaceState(null, "", "#home");
+    showPage("home");
+}
+
+function route() {
+    const { page, params } = parseHash();
+    if (PROTECTED_PAGES.has(page) && !Auth.isLoggedIn()) {
+        Auth.requireLogin("Please sign in to open this page.");
+        return goHome();
+    }
+    showPage(page, params);
+}
+
+window.addEventListener("hashchange", route);
+
+// Signed out (or session expired) while on a members-only page -> back home
+window.addEventListener("auth:change", () => {
+    if (PROTECTED_PAGES.has(parseHash().page) && !Auth.isLoggedIn()) goHome();
+});
+
+/* ============================================================
+   Sidebar (mobile drawer)
+   ============================================================ */
+function openSidebar() {
+    $("sidebar").classList.add("open");
+    $("sidebarOverlay").classList.add("visible");
+    document.body.style.overflow = "hidden";
+}
+function closeSidebar() {
+    $("sidebar").classList.remove("open");
+    $("sidebarOverlay").classList.remove("visible");
+    document.body.style.overflow = "";
+}
+
+$("hamburgerBtn").addEventListener("click", () =>
+    $("sidebar").classList.contains("open") ? closeSidebar() : openSidebar());
+$("sidebarOverlay").addEventListener("click", closeSidebar);
+$("sidebar").addEventListener("click", (e) => {
+    if (e.target.closest("a") && window.innerWidth <= 768) closeSidebar();
+});
+
+/* ============================================================
+   Search (the real search arrives in Phase 7)
+   ============================================================ */
+function openMobileSearch() {
+    $("mobileSearchBar").classList.add("visible");
+    $("mobileSearchInput").focus();
+}
+function closeMobileSearch() { $("mobileSearchBar").classList.remove("visible"); }
+
+$("mobileSearchBtn").addEventListener("click", openMobileSearch);
+$("mobileSearchBack").addEventListener("click", closeMobileSearch);
+
+[$("searchForm"), $("mobileSearchForm")].forEach((form) =>
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        closeMobileSearch();
+        showToast("Search is coming in a later phase.");
+    }));
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeSidebar(); closeMobileSearch(); }
+});
+
+/* ============================================================
+   Start
+   ============================================================ */
+route();
