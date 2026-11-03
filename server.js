@@ -15,6 +15,7 @@ require('./models/Video');
 require('./models/Comment');
 require('./models/Interaction');
 require('./models/Subscription');
+const { apiNotFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -31,6 +32,8 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api', apiNotFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

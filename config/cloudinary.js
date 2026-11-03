@@ -1,0 +1,59 @@
+const cloudinary = require('cloudinary').v2;
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true,
+});
+
+// The thumbnail is a 1280x720 frame cut from the video at `offset` seconds
+function thumbnailTransformation(offset) {
+    return { start_offset: offset, width: 1280, height: 720, crop: 'fill', format: 'jpg' };
+}
+
+// Videos shorter than 2 seconds use their first frame
+const thumbnailOffset = (duration) => (duration > 2 ? 2 : 0);
+
+// Upload a video from a temp file. The thumbnail is generated during upload (eager),
+// so it never hits the free plan's 40 MB on-the-fly transformation limit.
+function uploadVideo(filePath, folder) {
+    return cloudinary.uploader.upload(filePath, {
+        folder,
+        resource_type: 'video',
+        eager: [thumbnailTransformation(2)],
+        eager_async: true,
+        timeout: 120000,
+    });
+}
+
+// Upload an image from a temp file, shrinking anything wider than maxWidth
+function uploadImage(filePath, folder, maxWidth = 1920) {
+    return cloudinary.uploader.upload(filePath, {
+        folder,
+        resource_type: 'image',
+        transformation: [{ width: maxWidth, crop: 'limit' }],
+        timeout: 60000,
+    });
+}
+
+// URL of the auto-generated thumbnail of an uploaded video
+function videoThumbnailUrl(publicId, duration = 0) {
+    return cloudinary.url(publicId, {
+        resource_type: 'video',
+        secure: true,
+        transformation: [thumbnailTransformation(thumbnailOffset(duration))],
+    });
+}
+
+// Never throws: a failed cleanup must not break the user's request
+async function destroyAsset(publicId, resourceType = 'image') {
+    if (!publicId) return;
+    try {
+        await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, invalidate: true });
+    } catch (err) {
+        console.error('Cloudinary delete failed:', publicId, err.message);
+    }
+}
+
+module.exports = { uploadVideo, uploadImage, videoThumbnailUrl, destroyAsset };
