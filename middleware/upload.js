@@ -71,4 +71,5 @@ module.exports = {
     removeTempFiles,
     uploadVideoFields: makeUpload([{ name: 'video', maxCount: 1 }, { name: 'thumbnail', maxCount: 1 }]),
     uploadChannelImages: makeUpload([{ name: 'avatar', maxCount: 1 }, { name: 'cover', maxCount: 1 }]),
+    uploadThumbnail: makeUpload([{ name: 'thumbnail', maxCount: 1 }]),
 };
