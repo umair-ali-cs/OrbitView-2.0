@@ -1,0 +1,165 @@
+const express = require('express');
+const User = require('../models/User');
+const Video = require('../models/Video');
+const Subscription = require('../models/Subscription');
+const auth = require('../middleware/auth');
+const { uploadChannelImages, removeTempFiles } = require('../middleware/upload');
+const { uploadImage, destroyAsset } = require('../config/cloudinary');
+
+const router = express.Router();
+
+const OBJECT_ID = /^[a-f\d]{24}$/i;
+
+// Text fields arrive as strings from multipart forms; undefined means "not sent"
+function readFields(body) {
+    return {
+        name: typeof body.name === 'string' ? body.name.trim() : undefined,
+        description: typeof body.description === 'string' ? body.description.trim() : undefined,
+    };
+}
+
+function validateFields({ name, description }, requireName) {
+    if (requireName && name === undefined) return 'Channel name is required.';
+    if (name !== undefined && (name.length < 1 || name.length > 100)) {
+        return 'Channel name must be 1 to 100 characters.';
+    }
+    if (description !== undefined && description.length > 2000) {
+        return 'Description cannot exceed 2000 characters.';
+    }
+    return null;
+}
+
+// Upload whichever images were sent; `uploaded` collects ids so we can undo on failure
+async function storeImages(req, uploaded) {
+    const result = {};
+    const avatar = req.files?.avatar?.[0];
+    const cover = req.files?.cover?.[0];
+
+    if (avatar) {
+        const r = await uploadImage(avatar.path, 'orbitview/avatars', 512);
+        uploaded.push(r.public_id);
+        result.avatar = { url: r.secure_url, publicId: r.public_id };
+    }
+    if (cover) {
+        const r = await uploadImage(cover.path, 'orbitview/covers', 1920);
+        uploaded.push(r.public_id);
+        result.cover = { url: r.secure_url, publicId: r.public_id };
+    }
+    return result;
+}
+
+// The public shape of a channel: never includes email or Cloudinary ids
+async function buildChannel(user, isOwner) {
+    const videoFilter = isOwner
+        ? { owner: user._id }
+        : { owner: user._id, visibility: 'public' };
+
+    const [subscribersCount, videoCount] = await Promise.all([
+        Subscription.countDocuments({ channel: user._id }),
+        Video.countDocuments(videoFilter),
+    ]);
+
+    const c = user.channel;
+    return {
+        id: user._id,
+        username: user.username,
+        name: c.name,
+        description: c.description,
+        avatarUrl: c.avatar?.url || '',
+        coverUrl: c.cover?.url || '',
+        createdAt: c.createdAt,
+        subscribersCount,
+        videoCount,
+        isOwner,
+    };
+}
+
+// POST /api/channel: create my channel
+router.post('/', auth, uploadChannelImages, async (req, res, next) => {
+    const uploaded = [];
+    try {
+        const user = await User.findById(req.userId);
+        if (!user) return res.status(401).json({ message: 'Account no longer exists. Please sign in again.' });
+        if (user.channel.hasChannel) return res.status(400).json({ message: 'You already have a channel.' });
+
+        const fields = readFields(req.body);
+        const problem = validateFields(fields, true);
+        if (problem) return res.status(400).json({ message: problem });
+
+        const images = await storeImages(req, uploaded);
+
+        user.channel.hasChannel = true;
+        user.channel.name = fields.name;
+        user.channel.description = fields.description || '';
+        user.channel.createdAt = new Date();
+        if (images.avatar) user.channel.avatar = images.avatar;
+        if (images.cover) user.channel.cover = images.cover;
+        await user.save();
+
+        res.status(201).json({ message: 'Channel created.', channel: await buildChannel(user, true) });
+    } catch (err) {
+        await Promise.all(uploaded.map((id) => destroyAsset(id, 'image'))); // undo orphaned uploads
+        next(err);
+    } finally {
+        removeTempFiles(req);
+    }
+});
+
+// PUT /api/channel: edit my channel (send only what changed)
+router.put('/', auth, uploadChannelImages, async (req, res, next) => {
+    const uploaded = [];
+    const replaced = [];
+    try {
+        const user = await User.findById(req.userId);
+        if (!user) return res.status(401).json({ message: 'Account no longer exists. Please sign in again.' });
+        if (!user.channel.hasChannel) return res.status(400).json({ message: 'Create a channel first.' });
+
+        const fields = readFields(req.body);
+        const problem = validateFields(fields, false);
+        if (problem) return res.status(400).json({ message: problem });
+
+        const images = await storeImages(req, uploaded);
+
+        if (fields.name !== undefined) user.channel.name = fields.name;
+        if (fields.description !== undefined) user.channel.description = fields.description;
+        if (images.avatar) {
+            replaced.push(user.channel.avatar?.publicId);
+            user.channel.avatar = images.avatar;
+        }
+        if (images.cover) {
+            replaced.push(user.channel.cover?.publicId);
+            user.channel.cover = images.cover;
+        }
+        await user.save();
+
+        // Only now, with the new data safely saved, remove the old images
+        await Promise.all(replaced.map((id) => destroyAsset(id, 'image')));
+
+        res.json({ message: 'Channel updated.', channel: await buildChannel(user, true) });
+    } catch (err) {
+        await Promise.all(uploaded.map((id) => destroyAsset(id, 'image')));
+        next(err);
+    } finally {
+        removeTempFiles(req);
+    }
+});
+
+// GET /api/channel/:id: anyone can view (optional login tells us if it's the owner)
+router.get('/:id', auth.optional, async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        if (!OBJECT_ID.test(id)) return res.status(404).json({ message: 'Channel not found.' });
+
+        const user = await User.findById(id);
+        if (!user || !user.channel.hasChannel) {
+            return res.status(404).json({ message: 'Channel not found.' });
+        }
+
+        const isOwner = req.userId === String(user._id);
+        res.json({ channel: await buildChannel(user, isOwner) });
+    } catch (err) {
+        next(err);
+    }
+});
+
+module.exports = router;

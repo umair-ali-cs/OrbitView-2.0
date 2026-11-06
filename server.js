@@ -1,8 +1,8 @@
 require('dotenv').config();
 
 if (!process.env.JWT_SECRET) {
-  console.error('JWT_SECRET is missing. Add it to .env');
-  process.exit(1);
+    console.error('JWT_SECRET is missing. Add it to .env');
+    process.exit(1);
 }
 
 const express = require('express');
@@ -32,6 +32,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/channel', require('./routes/channel'));
 app.use('/api', apiNotFound);
 app.use(errorHandler);
 

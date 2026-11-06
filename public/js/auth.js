@@ -51,6 +51,22 @@ function emitAuthChange() {
     window.dispatchEvent(new CustomEvent("auth:change", { detail: { user: Session.getUser() } }));
 }
 
+// Shows the channel avatar if there is one, otherwise coloured initials
+function paintAvatar(el, user) {
+    const url = user.channel?.avatar?.url;
+    el.replaceChildren();
+    if (url) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "";
+        el.appendChild(img);
+        el.style.background = "transparent";
+    } else {
+        el.textContent = initials(user.username);
+        el.style.background = avatarColor(user.username);
+    }
+}
+
 // Single function that makes the page match the login state
 function renderAuthState() {
     const user = Session.isLoggedIn() ? Session.getUser() : null;
@@ -64,13 +80,8 @@ function renderAuthState() {
         return;
     }
 
-    const letters = initials(user.username);
-    const color = avatarColor(user.username);
-
-    $("avatarBtn").textContent = letters;
-    $("avatarBtn").style.background = color;
-    $("ddAvatar").textContent = letters;
-    $("ddAvatar").style.background = color;
+    paintAvatar($("avatarBtn"), user);
+    paintAvatar($("ddAvatar"), user);
     $("ddName").textContent = user.username;   // textContent: usernames can't inject HTML
     $("ddEmail").textContent = user.email;
     $("homeUserName").textContent = user.username;
@@ -177,6 +188,7 @@ const Auth = {
     open: openAuthModal,
     isLoggedIn: () => Session.isLoggedIn(),
     user: () => Session.getUser(),
+    refresh: restoreSession, // re-fetch the user from the server (after channel changes)
     // Call at the top of any action that needs a login
     requireLogin(message = "Please sign in to continue.") {
         if (Session.isLoggedIn()) return true;

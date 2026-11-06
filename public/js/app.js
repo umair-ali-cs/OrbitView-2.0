@@ -1,16 +1,22 @@
 "use strict";
 
 /* ============================================================
-   Router: URL hash -> page.   #home, #history, #watch/123 ...
+   Router: URL hash -> page.   #home, #channel/123, #history ...
    ============================================================ */
-const PROTECTED_PAGES = new Set(["subscriptions", "my-channel", "history", "liked", "settings", "upload"]);
+const PROTECTED_PAGES = new Set([
+    "subscriptions", "my-channel", "channel-edit", "history", "liked", "settings", "upload",
+]);
+
+// Routes that share one page section
+const PAGE_SECTIONS = { "my-channel": "channel-form", "channel-edit": "channel-form" };
 
 const PAGE_TITLES = {
-    shorts: "Shorts", subscriptions: "Subscriptions", "my-channel": "Your channel",
+    shorts: "Shorts", subscriptions: "Subscriptions",
     history: "Watch history", liked: "Liked videos", settings: "Settings", upload: "Upload",
 };
 
-// Later phases register their page here: App.register("history", { show(params) { ... } })
+// Pages register themselves: App.register("history", { show(params) { ... } })
+// If show() returns false, the module redirected and the router stops.
 const App = {
     modules: {},
     register(name, module) { this.modules[name] = module; },
@@ -22,9 +28,13 @@ function parseHash() {
 }
 
 function showPage(page, params = []) {
+    document.title = "OrbitView";
+
+    if (App.modules[page]?.show?.(params) === false) return;
+
     document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
 
-    const section = $(`page-${page}`);
+    const section = $(`page-${PAGE_SECTIONS[page] || page}`);
     if (section) {
         section.classList.add("active");
     } else {
@@ -37,7 +47,6 @@ function showPage(page, params = []) {
     document.querySelectorAll(".bottom-nav [data-page]").forEach((a) =>
         a.classList.toggle("bottom-nav__item--active", a.dataset.page === page));
 
-    App.modules[page]?.show?.(params);
     window.scrollTo(0, 0);
 }
 
@@ -107,6 +116,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ============================================================
-   Start
+   Start: wait for DOMContentLoaded so page scripts loaded after
+   this file (channel.js, ...) can register before the first route
    ============================================================ */
-route();
+document.addEventListener("DOMContentLoaded", route);

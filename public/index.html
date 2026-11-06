@@ -7,6 +7,7 @@
     <title>OrbitView</title>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/auth-modal.css" />
+    <link rel="stylesheet" href="css/channel.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
 </head>
@@ -125,6 +126,83 @@
                     <div class="empty-state__icon"><i class="fa-solid fa-hammer"></i></div>
                     <h2 class="empty-state__heading" id="soonTitle"></h2>
                     <p class="empty-state__sub">We'll build this page in a later phase.</p>
+                </div>
+            </section>
+
+
+            <!-- Channel page (public): #channel/<userId> -->
+            <section class="page" id="page-channel">
+                <div class="channel-state" id="channelState" hidden></div>
+                <div id="channelView" hidden>
+                    <div class="channel-cover" id="chCover"></div>
+                    <div class="channel-head">
+                        <div class="channel-avatar" id="chAvatar"></div>
+                        <div class="channel-info">
+                            <h1 id="chName"></h1>
+                            <p class="channel-stats" id="chStats"></p>
+                            <p class="channel-desc" id="chDesc"></p>
+                        </div>
+                        <div class="channel-actions" id="chActions" hidden>
+                            <a href="#channel-edit" class="btn btn--secondary"><i class="fa-solid fa-pen"></i> Edit
+                                channel</a>
+                        </div>
+                    </div>
+                    <div class="channel-tabs">
+                        <button class="channel-tab active" data-tab="videos">Videos</button>
+                        <button class="channel-tab" data-tab="shorts">Shorts</button>
+                    </div>
+                    <p class="channel-empty" id="chTabEmpty">No videos yet.</p>
+                </div>
+            </section>
+
+            <!-- Create / edit channel form: shared by #my-channel and #channel-edit -->
+            <section class="page" id="page-channel-form">
+                <div class="channel-form-wrap">
+                    <h2 id="channelFormTitle"></h2>
+                    <p class="channel-form__sub" id="channelFormSub"></p>
+
+                    <form id="channelForm" novalidate>
+                        <div id="channelFormMessage" class="auth-message"></div>
+
+                        <div class="auth-field">
+                            <label>Cover image</label>
+                            <div class="cf-cover" id="coverPreview"><i class="fa-regular fa-image"></i></div>
+                            <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden />
+                            <div class="cf-image-actions">
+                                <button type="button" class="btn btn--secondary" id="coverPick">Choose cover</button>
+                                <span class="cf-hint">JPG, PNG or WebP, up to 5 MB</span>
+                            </div>
+                        </div>
+
+                        <div class="auth-field">
+                            <label>Avatar</label>
+                            <div class="cf-avatar-row">
+                                <div class="cf-avatar" id="avatarPreview"><i class="fa-regular fa-user"></i></div>
+                                <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden />
+                                <button type="button" class="btn btn--secondary" id="avatarPick">Choose avatar</button>
+                            </div>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="channelName">Channel name</label>
+                            <input type="text" class="auth-input auth-input--plain" id="channelName" maxlength="100"
+                                placeholder="e.g. NatureVerse" autocomplete="off" />
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="channelDescription">Description</label>
+                            <textarea class="auth-input auth-input--plain" id="channelDescription" maxlength="2000"
+                                placeholder="Tell viewers what your channel is about"></textarea>
+                        </div>
+
+                        <div class="cf-actions">
+                            <button type="submit" class="auth-submit" id="channelSubmit">
+                                <span class="spinner"></span>
+                                <span class="btn-text" id="channelSubmitText">Save</span>
+                            </button>
+                            <a class="btn btn--secondary" id="channelCancel" href="#home">Cancel</a>
+                        </div>
+                    </form>
                 </div>
             </section>
 
@@ -254,6 +332,7 @@
     <script src="js/ui.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/channel.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,275 @@
+/* ============================================================
+   channel.css: buttons, channel page, channel form
+   ============================================================ */
+
+/* ── Shared buttons ──────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.btn--primary {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn--primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn--secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+.btn--secondary:hover {
+    background: var(--surface-hover);
+}
+
+/* Avatar images inside the account menu / topbar button */
+.user-dropdown__avatar {
+    overflow: hidden;
+}
+
+.user-dropdown__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ── Channel page ────────────────────────────────────────── */
+.channel-state {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 80px 16px;
+}
+
+.channel-cover {
+    width: 100%;
+    aspect-ratio: 6 / 1;
+    min-height: 100px;
+    max-height: 240px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #2b1d3a, #1d2b3a 55%, #3a1d2b);
+}
+
+.channel-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.channel-head {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 4px;
+    flex-wrap: wrap;
+}
+
+.channel-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-size: 44px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.channel-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.channel-info {
+    flex: 1;
+    min-width: 220px;
+}
+
+.channel-info h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.channel-stats {
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+.channel-desc {
+    color: var(--text-secondary);
+    margin-top: 10px;
+    max-width: 700px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.channel-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.channel-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-light);
+    margin-top: 8px;
+}
+
+.channel-tab {
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--transition);
+}
+
+.channel-tab:hover {
+    color: var(--text-primary);
+}
+
+.channel-tab.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--text-primary);
+}
+
+.channel-empty {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 60px 16px;
+}
+
+/* ── Channel form ────────────────────────────────────────── */
+.channel-form-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.channel-form-wrap h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.channel-form__sub {
+    color: var(--text-secondary);
+    margin: 6px 0 20px;
+}
+
+#channelForm {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.cf-cover {
+    width: 100%;
+    aspect-ratio: 6 / 1;
+    min-height: 90px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--text-meta);
+}
+
+.cf-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cf-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.cf-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--text-meta);
+    font-size: 28px;
+}
+
+.cf-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cf-image-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cf-hint {
+    font-size: 12px;
+    color: var(--text-meta);
+}
+
+.auth-input--plain {
+    padding-left: 12px;
+}
+
+textarea.auth-input {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.cf-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.cf-actions .auth-submit {
+    width: auto;
+    padding: 11px 28px;
+}
+
+@media (max-width: 600px) {
+    .channel-head {
+        gap: 14px;
+    }
+
+    .channel-avatar {
+        width: 84px;
+        height: 84px;
+        font-size: 32px;
+    }
+
+    .channel-info h1 {
+        font-size: 22px;
+    }
+}
