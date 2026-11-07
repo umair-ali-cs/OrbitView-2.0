@@ -298,7 +298,7 @@ router.post('/:id/view', auth.optional, async (req, res, next) => {
         const video = await Video.findOneAndUpdate(
             { _id: id, visibility: { $in: ['public', 'unlisted'] } },
             { $inc: { views: 1 } }, // atomic: safe when many people watch at once
-            { new: true, projection: 'views' }
+            { returnDocument: 'after', projection: 'views' }
         );
         if (!video) return res.status(404).json({ message: 'Video not found.' });
 

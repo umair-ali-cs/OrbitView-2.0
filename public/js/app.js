@@ -27,10 +27,17 @@ function parseHash() {
     return { page: page || "home", params };
 }
 
+let currentPage = null;
+
 function showPage(page, params = []) {
     document.title = "OrbitView";
 
+    // Give the page we are leaving a chance to clean up (stop a video, etc.)
+    if (currentPage && currentPage !== page) App.modules[currentPage]?.hide?.();
+
+    // A module can return false to say "I redirected elsewhere"
     if (App.modules[page]?.show?.(params) === false) return;
+    currentPage = page;
 
     document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
 

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/channel.css" />
     <link rel="stylesheet" href="css/upload.css">
     <link rel="stylesheet" href="css/video.css" />
+    <link rel="stylesheet" href="css/watch.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
 </head>
@@ -143,6 +144,50 @@
                 <div class="video-grid" id="searchGrid"></div>
                 <p class="list-status" id="searchStatus" hidden></p>
                 <div class="load-more-wrap"><button class="btn btn--secondary" id="searchMore" hidden>Load more</button>
+                </div>
+            </section>
+
+            <!-- Watch page: #watch/<videoId> -->
+            <section class="page" id="page-watch">
+                <p class="list-status" id="watchState" hidden></p>
+
+                <div class="watch-layout" id="watchView" hidden>
+                    <div class="watch-primary">
+                        <div class="player-box" id="playerBox">
+                            <video id="watchPlayer" controls playsinline preload="metadata"></video>
+                        </div>
+
+                        <h1 class="watch-title" id="wTitle"></h1>
+
+                        <div class="watch-bar">
+                            <div class="watch-channel">
+                                <span id="wAvatarSlot"></span>
+                                <div>
+                                    <a class="watch-channel-name" id="wChannel"></a>
+                                    <p class="watch-subs" id="wSubs"></p>
+                                </div>
+                            </div>
+                            <div class="watch-owner-actions" id="wOwnerActions" hidden>
+                                <button class="btn btn--secondary" id="wEditBtn"><i class="fa-solid fa-pen"></i>
+                                    Edit</button>
+                                <button class="btn btn--secondary" id="wDeleteBtn"><i class="fa-solid fa-trash"></i>
+                                    Delete</button>
+                            </div>
+                        </div>
+
+                        <div class="watch-desc-box">
+                            <p class="watch-meta" id="wMeta"></p>
+                            <p class="watch-desc" id="wDesc"></p>
+                            <button class="watch-desc-toggle" id="wDescToggle" hidden>Show more</button>
+                            <div class="watch-tags" id="wTags"></div>
+                        </div>
+                    </div>
+
+                    <aside class="watch-side">
+                        <h2 class="watch-side-title">Up next</h2>
+                        <div class="rec-list" id="recList"></div>
+                        <p class="list-status" id="recStatus" hidden></p>
+                    </aside>
                 </div>
             </section>
 
@@ -452,6 +497,75 @@
         </div>
     </div>
 
+    <!-- ===== EDIT VIDEO DIALOG ===== -->
+    <div class="auth-overlay" id="editOverlay" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+        <div class="auth-modal edit-modal">
+            <div class="auth-modal__header">
+                <div class="auth-modal__logo"><span id="editHeading">Edit video</span></div>
+                <button class="auth-modal__close" id="editClose" aria-label="Close"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form class="edit-form" id="editForm" novalidate>
+                <div id="editMessage" class="auth-message"></div>
+
+                <div class="auth-field">
+                    <label for="editTitle">Title</label>
+                    <input type="text" class="auth-input auth-input--plain" id="editTitle" maxlength="100"
+                        autocomplete="off" />
+                </div>
+                <div class="auth-field">
+                    <label for="editDescription">Description</label>
+                    <textarea class="auth-input auth-input--plain" id="editDescription" maxlength="5000"></textarea>
+                </div>
+                <div class="auth-field">
+                    <label for="editTags">Tags</label>
+                    <input type="text" class="auth-input auth-input--plain" id="editTags" autocomplete="off" />
+                    <span class="cf-hint">Separate with commas. Up to 10 tags.</span>
+                </div>
+                <div class="auth-field">
+                    <label for="editCategory">Category</label>
+                    <select class="auth-input auth-input--plain" id="editCategory">
+                        <option>Music</option>
+                        <option>Gaming</option>
+                        <option>Education</option>
+                        <option>Technology</option>
+                        <option>Entertainment</option>
+                        <option>Sports</option>
+                        <option>News</option>
+                        <option>Cooking</option>
+                        <option>Travel</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="auth-field">
+                    <label>Visibility</label>
+                    <div class="radio-row">
+                        <label><input type="radio" name="editVisibility" value="public" /> Public</label>
+                        <label><input type="radio" name="editVisibility" value="unlisted" /> Unlisted</label>
+                        <label><input type="radio" name="editVisibility" value="private" /> Private</label>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label>Thumbnail</label>
+                    <input type="file" id="editThumbInput" accept="image/jpeg,image/png,image/webp" hidden />
+                    <div class="cf-image-actions">
+                        <button type="button" class="btn btn--secondary" id="editThumbPick">Replace image</button>
+                        <span class="cf-hint" id="editThumbInfo">Keeping the current thumbnail</span>
+                    </div>
+                </div>
+
+                <div class="cf-actions">
+                    <button type="submit" class="auth-submit" id="editSubmit">
+                        <span class="spinner"></span>
+                        <span class="btn-text">Save changes</span>
+                    </button>
+                    <button type="button" class="btn btn--secondary" id="editCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="js/api.js"></script>
@@ -462,6 +576,7 @@
     <script src="js/upload.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/feed.js"></script>
+    <script src="js/watch.js"></script>
 </body>
 
 </html>

@@ -10,7 +10,7 @@ cloudinary.config({
 // A frame cut from the video at `offset` seconds. It keeps the video's own shape
 // (landscape stays landscape, a vertical Short stays vertical), max 1280px either way.
 function thumbnailTransformation(offset) {
-    return { start_offset: offset, width: 1280, height: 1280, crop: 'limit', format: 'jpg' };
+    return { start_offset: offset, width: 1280, height: 1280, crop: 'limit' };
 }
 
 // Videos shorter than 2 seconds use their first frame
@@ -22,7 +22,7 @@ function uploadVideo(filePath, folder) {
     return cloudinary.uploader.upload(filePath, {
         folder,
         resource_type: 'video',
-        eager: [thumbnailTransformation(2)],
+        eager: [{ ...thumbnailTransformation(2), format: 'jpg' }], // format belongs here
         eager_async: true,
         timeout: 120000,
     });
@@ -38,11 +38,13 @@ function uploadImage(filePath, folder, maxWidth = 1920) {
     });
 }
 
-// URL of the auto-generated thumbnail of an uploaded video
+// URL of the generated thumbnail. `format: 'jpg'` is a TOP-LEVEL option here:
+// that is what puts ".jpg" at the end of the URL.
 function videoThumbnailUrl(publicId, duration = 0) {
     return cloudinary.url(publicId, {
         resource_type: 'video',
         secure: true,
+        format: 'jpg',
         transformation: [thumbnailTransformation(thumbnailOffset(duration))],
     });
 }
