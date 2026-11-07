@@ -1,0 +1,279 @@
+/* ============================================================
+   video.css: cards, grids, chips, skeletons, list status
+   ============================================================ */
+
+.page-heading {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    word-break: break-word;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 4px 0 14px;
+}
+
+.section-title i {
+    color: var(--accent);
+}
+
+/* ── Category chips ──────────────────────────────────────── */
+.chips {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 0 18px;
+    scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+    display: none;
+}
+
+.chip {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background var(--transition);
+}
+
+.chip:hover {
+    background: var(--surface-hover);
+}
+
+.chip--active,
+.chip--active:hover {
+    background: var(--text-primary);
+    color: var(--bg);
+}
+
+/* ── Grids ───────────────────────────────────────────────── */
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px 16px;
+}
+
+.shorts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 20px 12px;
+}
+
+.shorts-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 26px;
+}
+
+.shorts-row .short-card {
+    width: 170px;
+    flex-shrink: 0;
+}
+
+/* ── Thumbnail overlays (shared by both card types) ──────── */
+.thumb-duration {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, .8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.thumb-badge {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, .75);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+}
+
+.thumb-badge--short {
+    background: var(--accent);
+}
+
+.thumb-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-size: 32px;
+    color: rgba(255, 255, 255, .3);
+}
+
+/* ── Video card ──────────────────────────────────────────── */
+.video-card__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #111;
+}
+
+.video-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 200ms ease;
+}
+
+.video-card:hover .video-card__thumb img {
+    transform: scale(1.03);
+}
+
+.video-card__info {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.video-card__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.video-card__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.video-card__meta {
+    min-width: 0;
+}
+
+.video-card__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.video-card__channel,
+.video-card__stats {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.video-card__channel:hover {
+    color: var(--text-primary);
+}
+
+/* ── Short card ──────────────────────────────────────────── */
+.short-card__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #111;
+}
+
+.short-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 200ms ease;
+}
+
+.short-card:hover .short-card__thumb img {
+    transform: scale(1.04);
+}
+
+.short-card__info {
+    padding: 8px 2px 0;
+}
+
+.short-card__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.short-card__stats {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* ── Loading skeletons ───────────────────────────────────── */
+.skeleton {
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface-hover) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: 8px;
+}
+
+@keyframes shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-thumb {
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+}
+
+.skeleton-line {
+    height: 14px;
+    margin-top: 12px;
+}
+
+.skeleton-line.short {
+    width: 60%;
+}
+
+/* ── Status + load more ──────────────────────────────────── */
+.list-status {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 48px 16px;
+}
+
+.load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 28px 0 8px;
+}

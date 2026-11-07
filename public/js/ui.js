@@ -46,3 +46,32 @@ function formatDuration(secs) {
         ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
         : `${m}:${String(s).padStart(2, "0")}`;
 }
+
+// Tiny DOM builder: el("p", "meta", "text"). Uses textContent, so it is XSS-safe.
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+// 1234 -> "1.2K"
+function formatCount(n) {
+    if (!n) return "0";
+    for (const [size, suffix] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) {
+        if (n >= size) return (n / size).toFixed(1).replace(/\.0$/, "") + suffix;
+    }
+    return String(n);
+}
+
+// "3 hours ago"
+function timeAgo(dateStr) {
+    const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+    if (!Number.isFinite(seconds)) return "";
+    const steps = [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]];
+    for (const [name, size] of steps) {
+        const n = Math.floor(seconds / size);
+        if (n >= 1) return `${n} ${name}${n > 1 ? "s" : ""} ago`;
+    }
+    return "just now";
+}

@@ -104,12 +104,21 @@ function closeMobileSearch() { $("mobileSearchBar").classList.remove("visible");
 $("mobileSearchBtn").addEventListener("click", openMobileSearch);
 $("mobileSearchBack").addEventListener("click", closeMobileSearch);
 
-[$("searchForm"), $("mobileSearchForm")].forEach((form) =>
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        closeMobileSearch();
-        showToast("Search is coming in a later phase.");
-    }));
+function runSearch(query) {
+    const q = query.trim();
+    if (q.length < 2) return showToast("Type at least 2 characters to search.");
+    closeMobileSearch();
+    location.hash = `search/${encodeURIComponent(q)}`;
+}
+
+$("searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runSearch($("searchInput").value);
+});
+$("mobileSearchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runSearch($("mobileSearchInput").value);
+});
 
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeSidebar(); closeMobileSearch(); }

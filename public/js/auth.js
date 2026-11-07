@@ -84,7 +84,6 @@ function renderAuthState() {
     paintAvatar($("ddAvatar"), user);
     $("ddName").textContent = user.username;   // textContent: usernames can't inject HTML
     $("ddEmail").textContent = user.email;
-    $("homeUserName").textContent = user.username;
 }
 
 function toggleUserMenu() { $("userDropdown").classList.toggle("visible"); }

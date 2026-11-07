@@ -49,6 +49,7 @@ function renderChannel(c) {
     $("chActions").hidden = !c.isOwner;
 
     $("channelView").hidden = false;
+    loadChannelVideos(c.id);
 }
 
 async function showChannel(params) {
@@ -67,11 +68,6 @@ async function showChannel(params) {
     }
 }
 
-document.querySelectorAll(".channel-tab").forEach((tab) =>
-    tab.addEventListener("click", () => {
-        document.querySelectorAll(".channel-tab").forEach((t) => t.classList.toggle("active", t === tab));
-        $("chTabEmpty").textContent = tab.dataset.tab === "shorts" ? "No Shorts yet." : "No videos yet.";
-    }));
 
 /* ============================================================
    Create / edit form:  #my-channel (create)  #channel-edit (edit)

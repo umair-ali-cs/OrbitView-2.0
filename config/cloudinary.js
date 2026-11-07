@@ -7,9 +7,10 @@ cloudinary.config({
     secure: true,
 });
 
-// The thumbnail is a 1280x720 frame cut from the video at `offset` seconds
+// A frame cut from the video at `offset` seconds. It keeps the video's own shape
+// (landscape stays landscape, a vertical Short stays vertical), max 1280px either way.
 function thumbnailTransformation(offset) {
-    return { start_offset: offset, width: 1280, height: 720, crop: 'fill', format: 'jpg' };
+    return { start_offset: offset, width: 1280, height: 1280, crop: 'limit', format: 'jpg' };
 }
 
 // Videos shorter than 2 seconds use their first frame

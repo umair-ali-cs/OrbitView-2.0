@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="css/auth-modal.css" />
     <link rel="stylesheet" href="css/channel.css" />
     <link rel="stylesheet" href="css/upload.css">
+    <link rel="stylesheet" href="css/video.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
 </head>
@@ -112,15 +113,36 @@
         <main class="main-content" id="mainContent">
 
             <section class="page" id="page-home">
-                <div class="empty-state">
-                    <div class="empty-state__icon"><i class="fa-solid fa-play-circle"></i></div>
-                    <h2 class="empty-state__heading">Welcome to OrbitView</h2>
-                    <p class="empty-state__sub guest-only">Sign in to like videos, comment, and subscribe.</p>
-                    <p class="empty-state__sub user-only" hidden>You're signed in as <strong
-                            id="homeUserName"></strong>.</p>
-                    <button class="signin-btn signin-btn--outlined guest-only" data-open-auth="signin">
-                        <i class="fa-regular fa-circle-user"></i><span>Sign in</span>
-                    </button>
+                <div class="chips" id="categoryChips">
+                    <button class="chip chip--active" data-cat="">All</button>
+                    <button class="chip" data-cat="Music">Music</button>
+                    <button class="chip" data-cat="Gaming">Gaming</button>
+                    <button class="chip" data-cat="Education">Education</button>
+                    <button class="chip" data-cat="Technology">Technology</button>
+                    <button class="chip" data-cat="Entertainment">Entertainment</button>
+                    <button class="chip" data-cat="Sports">Sports</button>
+                    <button class="chip" data-cat="News">News</button>
+                    <button class="chip" data-cat="Cooking">Cooking</button>
+                    <button class="chip" data-cat="Travel">Travel</button>
+                </div>
+
+                <div id="homeShorts" hidden>
+                    <h2 class="section-title"><i class="fa-solid fa-film"></i> Shorts</h2>
+                    <div class="shorts-row" id="shortsRow"></div>
+                </div>
+
+                <div class="video-grid" id="videoGrid"></div>
+                <p class="list-status" id="videoStatus" hidden></p>
+                <div class="load-more-wrap">
+                    <button class="btn btn--secondary" id="videoMore" hidden>Load more</button>
+                </div>
+            </section>
+
+            <section class="page" id="page-search">
+                <h2 class="page-heading" id="searchHeading"></h2>
+                <div class="video-grid" id="searchGrid"></div>
+                <p class="list-status" id="searchStatus" hidden></p>
+                <div class="load-more-wrap"><button class="btn btn--secondary" id="searchMore" hidden>Load more</button>
                 </div>
             </section>
 
@@ -156,7 +178,10 @@
                         <button class="channel-tab active" data-tab="videos">Videos</button>
                         <button class="channel-tab" data-tab="shorts">Shorts</button>
                     </div>
-                    <p class="channel-empty" id="chTabEmpty">No videos yet.</p>
+                    <div class="video-grid" id="chGrid"></div>
+                    <p class="list-status" id="chStatus" hidden></p>
+                    <div class="load-more-wrap"><button class="btn btn--secondary" id="chMore" hidden>Load more</button>
+                    </div>
                 </div>
             </section>
 
@@ -435,6 +460,8 @@
     <script src="js/app.js"></script>
     <script src="js/channel.js"></script>
     <script src="js/upload.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/feed.js"></script>
 </body>
 
 </html>
