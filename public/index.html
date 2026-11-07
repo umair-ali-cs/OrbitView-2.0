@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/auth-modal.css" />
     <link rel="stylesheet" href="css/channel.css" />
+    <link rel="stylesheet" href="css/upload.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
 </head>
@@ -39,6 +40,9 @@
         </div>
 
         <div class="topbar__right">
+            <a href="#upload" class="icon-btn user-only" title="Upload video" aria-label="Upload video" hidden>
+                <i class="fa-solid fa-circle-plus"></i>
+            </a>
             <button class="signin-btn guest-only" data-open-auth="signin">
                 <i class="fa-regular fa-circle-user"></i><span>Sign in</span>
             </button>
@@ -143,6 +147,7 @@
                             <p class="channel-desc" id="chDesc"></p>
                         </div>
                         <div class="channel-actions" id="chActions" hidden>
+                            <a href="#upload" class="btn btn--primary"><i class="fa-solid fa-upload"></i> Upload</a>
                             <a href="#channel-edit" class="btn btn--secondary"><i class="fa-solid fa-pen"></i> Edit
                                 channel</a>
                         </div>
@@ -206,6 +211,102 @@
                 </div>
             </section>
 
+            <!-- Upload page: #upload -->
+            <section class="page" id="page-upload">
+                <div class="upload-wrap">
+                    <h2>Upload video</h2>
+                    <p class="channel-form__sub">MP4, MOV or WebM, up to 100 MB.</p>
+
+                    <form id="uploadForm" novalidate>
+                        <div id="uploadMessage" class="auth-message"></div>
+
+                        <label class="dropzone" id="videoDropzone" for="videoInput" tabindex="0">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <strong>Drag a video here, or click to choose</strong>
+                            <span id="videoFileInfo">No file selected</span>
+                        </label>
+                        <input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm" hidden />
+
+                        <div class="upload-grid">
+                            <div class="upload-col">
+                                <div class="auth-field">
+                                    <label for="uploadTitle">Title</label>
+                                    <input type="text" class="auth-input auth-input--plain" id="uploadTitle"
+                                        maxlength="100" placeholder="Give your video a title" autocomplete="off" />
+                                </div>
+                                <div class="auth-field">
+                                    <label for="uploadDescription">Description</label>
+                                    <textarea class="auth-input auth-input--plain" id="uploadDescription"
+                                        maxlength="5000" placeholder="Tell viewers about your video"></textarea>
+                                </div>
+                                <div class="auth-field">
+                                    <label for="uploadTags">Tags</label>
+                                    <input type="text" class="auth-input auth-input--plain" id="uploadTags"
+                                        placeholder="nature, forest, travel" autocomplete="off" />
+                                    <span class="cf-hint">Separate with commas. Up to 10 tags.</span>
+                                </div>
+                                <div class="auth-field">
+                                    <label for="uploadCategory">Category</label>
+                                    <select class="auth-input auth-input--plain" id="uploadCategory">
+                                        <option>Music</option>
+                                        <option>Gaming</option>
+                                        <option>Education</option>
+                                        <option>Technology</option>
+                                        <option>Entertainment</option>
+                                        <option>Sports</option>
+                                        <option>News</option>
+                                        <option>Cooking</option>
+                                        <option>Travel</option>
+                                        <option selected>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="upload-col">
+                                <div class="auth-field">
+                                    <label>Thumbnail (optional)</label>
+                                    <div class="thumb-preview" id="thumbPreview"></div>
+                                    <input type="file" id="thumbInput" accept="image/jpeg,image/png,image/webp"
+                                        hidden />
+                                    <div class="cf-image-actions">
+                                        <button type="button" class="btn btn--secondary" id="thumbPick">Choose
+                                            image</button>
+                                    </div>
+                                </div>
+                                <div class="auth-field">
+                                    <label>Visibility</label>
+                                    <div class="radio-row">
+                                        <label><input type="radio" name="visibility" value="public" checked />
+                                            Public</label>
+                                        <label><input type="radio" name="visibility" value="unlisted" />
+                                            Unlisted</label>
+                                        <label><input type="radio" name="visibility" value="private" /> Private</label>
+                                    </div>
+                                </div>
+                                <label class="check-row">
+                                    <input type="checkbox" id="isShortToggle" />
+                                    <span>This is a Short (60 seconds or less)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="upload-progress" id="uploadProgress" hidden>
+                            <div class="upload-progress__track">
+                                <div class="upload-progress__bar" id="uploadBar"></div>
+                            </div>
+                            <p class="upload-progress__label" id="uploadLabel">0%</p>
+                        </div>
+
+                        <div class="upload-actions">
+                            <button type="submit" class="auth-submit" id="uploadSubmit">
+                                <span class="spinner"></span>
+                                <span class="btn-text"><i class="fa-solid fa-upload"></i> Upload</span>
+                            </button>
+                            <a class="btn btn--secondary" id="uploadCancel" href="#my-channel">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -333,6 +434,7 @@
     <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
     <script src="js/channel.js"></script>
+    <script src="js/upload.js"></script>
 </body>
 
 </html>

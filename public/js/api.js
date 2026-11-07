@@ -66,9 +66,40 @@ async function apiRequest(path, { method = "GET", body, auth = true } = {}) {
     return data;
 }
 
+// Upload with progress. fetch() can't report upload progress, XHR can.
+function apiUpload(path, formData, onProgress) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", API_BASE + path);
+
+        const token = Session.getToken();
+        if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+        };
+
+        xhr.onload = () => {
+            let data = null;
+            try { data = JSON.parse(xhr.responseText); } catch { /* non-JSON body */ }
+
+            if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+            if (xhr.status === 401 && token) window.dispatchEvent(new CustomEvent("auth:expired"));
+            reject(new ApiError(data?.message || "Upload failed.", xhr.status));
+        };
+
+        xhr.onerror = () => reject(new ApiError("Network error during upload.", 0));
+        xhr.ontimeout = () => reject(new ApiError("Upload timed out.", 0));
+        xhr.timeout = 10 * 60 * 1000; // 10 minutes
+
+        xhr.send(formData);
+    });
+}
+
 const api = {
     get: (path, opts) => apiRequest(path, opts),
     post: (path, body, opts) => apiRequest(path, { ...opts, method: "POST", body }),
     put: (path, body, opts) => apiRequest(path, { ...opts, method: "PUT", body }),
     del: (path, opts) => apiRequest(path, { ...opts, method: "DELETE" }),
+    upload: (path, body, onProgress) => apiUpload(path, body, onProgress),
 };

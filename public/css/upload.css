@@ -1,0 +1,66 @@
+/* ============================================================
+   upload.css: upload page + topbar upload button
+   ============================================================ */
+
+.topbar__right { gap: 4px; }
+
+.upload-wrap { max-width: 920px; margin: 0 auto; }
+.upload-wrap h2 { font-size: 24px; font-weight: 700; }
+#uploadForm { display: flex; flex-direction: column; gap: 20px; }
+
+/* ── Dropzone ────────────────────────────────────────────── */
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; text-align: center; padding: 40px 16px; cursor: pointer;
+  border: 2px dashed var(--border); border-radius: 12px; background: var(--bg-elevated);
+  transition: border-color var(--transition), background var(--transition);
+}
+.dropzone:hover, .dropzone:focus-visible, .dropzone.drag-over {
+  border-color: var(--accent); background: var(--accent-glow); outline: none;
+}
+.dropzone i { font-size: 44px; color: var(--accent); }
+.dropzone span { color: var(--text-secondary); font-size: 13px; word-break: break-all; }
+.dropzone.has-file { border-style: solid; }
+.dropzone.has-file i { color: #4caf7d; }
+
+/* ── Form layout ─────────────────────────────────────────── */
+.upload-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px 32px; align-items: start; }
+.upload-col { display: flex; flex-direction: column; gap: 18px; }
+
+.thumb-preview {
+  aspect-ratio: 16 / 9; border: 1px dashed var(--border); border-radius: 10px; overflow: hidden;
+  background: var(--bg-elevated); color: var(--text-meta); font-size: 13px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.thumb-preview i { font-size: 26px; }
+.thumb-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+select.auth-input { color-scheme: dark; cursor: pointer; }
+
+.radio-row { display: flex; gap: 18px; flex-wrap: wrap; }
+.radio-row label, .check-row {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--text-primary);
+}
+.radio-row input, .check-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* ── Progress ────────────────────────────────────────────── */
+.upload-progress__track { height: 8px; background: var(--bg-card); border-radius: 50px; overflow: hidden; }
+.upload-progress__bar {
+  height: 100%; width: 0; border-radius: 50px;
+  background: linear-gradient(90deg, var(--accent), #ff8c00);
+  transition: width 200ms ease;
+}
+.upload-progress__bar.processing {
+  background: linear-gradient(90deg, var(--accent), #ff8c00, var(--accent));
+  background-size: 200% 100%; animation: uploadSlide 1.2s linear infinite;
+}
+@keyframes uploadSlide { to { background-position: -200% 0; } }
+.upload-progress__label { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+
+.upload-actions { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+.upload-actions .auth-submit { width: auto; padding: 11px 28px; }
+.is-disabled { pointer-events: none; opacity: .5; }
+
+@media (max-width: 768px) {
+  .upload-grid { grid-template-columns: 1fr; }
+}
