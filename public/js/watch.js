@@ -51,6 +51,7 @@ function renderWatchInfo(video, isOwner) {
     }));
 
     $("wOwnerActions").hidden = !isOwner;
+    renderEngagement(video, isOwner); // defined in engagement.js
 }
 
 function createRecCard(video) {
@@ -106,6 +107,7 @@ function resetWatch() {
     player.removeAttribute("poster");
     player.load(); // releases the network connection
     Object.assign(watchState, { id: null, video: null, viewCounted: false });
+    resetComments();
     $("watchView").hidden = true;
 }
 
@@ -125,6 +127,7 @@ async function showWatch(params) {
         player.src = video.videoUrl;
         renderWatchInfo(video, isOwner);
         $("watchView").hidden = false;
+        startComments(video);
 
         loadRecommendations(video, thisLoad);
     } catch (err) {
@@ -204,8 +207,8 @@ async function submitEdit(e) {
     setLoading(button, true);
     try {
         const { video } = await api.put(`/video/${watchState.id}`, data);
-        // The edit response has no subscriber count, so keep the owner info we already had
-        watchState.video = { ...video, owner: watchState.video.owner };
+        // Keep what the edit response doesn't carry (my reaction, subscribe state, comment count)
+        watchState.video = { ...watchState.video, ...video, owner: watchState.video.owner };
         renderWatchInfo(watchState.video, watchState.isOwner);
         closeEditDialog();
         showToast("Video updated.");

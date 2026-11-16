@@ -1,0 +1,177 @@
+/* ============================================================
+   engagement.css: reactions, subscribe button, comments
+   ============================================================ */
+
+.btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.subscribe-btn {
+    margin-left: 12px;
+}
+
+.subscribe-btn--on {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.subscribe-btn--on:hover {
+    background: var(--surface-hover);
+}
+
+.channel-subscribe {
+    display: flex;
+    align-items: center;
+}
+
+.channel-subscribe .subscribe-btn {
+    margin-left: 0;
+}
+
+/* ── Reactions ───────────────────────────────────────────── */
+.watch-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.reaction-group {
+    display: flex;
+    background: var(--surface);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.reaction-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background var(--transition), color var(--transition);
+}
+
+.reaction-btn+.reaction-btn {
+    border-left: 1px solid var(--border);
+}
+
+.reaction-btn:hover {
+    background: var(--surface-hover);
+}
+
+.reaction-btn.active {
+    color: var(--accent);
+}
+
+.reaction-btn i {
+    font-size: 16px;
+}
+
+/* ── Comments ────────────────────────────────────────────── */
+.comments {
+    margin-top: 24px;
+}
+
+.comments-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.comment-form textarea.auth-input {
+    min-height: 40px;
+    max-height: 200px;
+    resize: none;
+    overflow-y: auto;
+    line-height: 1.5;
+}
+
+.comment-form__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.comment-form__actions .cf-hint {
+    margin-right: auto;
+}
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.comment__avatar {
+    flex-shrink: 0;
+}
+
+.comment__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.comment__author {
+    font-weight: 600;
+}
+
+.comment__time {
+    color: var(--text-meta);
+}
+
+.comment__text {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.comment__delete {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: var(--text-meta);
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity var(--transition), background var(--transition), color var(--transition);
+}
+
+.comment:hover .comment__delete,
+.comment__delete:focus-visible {
+    opacity: 1;
+}
+
+.comment__delete:hover {
+    background: var(--surface-hover);
+    color: #ff6b6b;
+}
+
+@media (hover: none) {
+    .comment__delete {
+        opacity: 1;
+    }
+}
+
+/* phones have no hover */

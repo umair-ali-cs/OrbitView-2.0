@@ -24,6 +24,13 @@ function setChannelState(text) {
     $("channelState").textContent = text || "";
 }
 
+function channelStatsText(c) {
+    const joined = c.createdAt
+        ? ` · Joined ${new Date(c.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`
+        : "";
+    return `${plural(c.subscribersCount, "subscriber")} · ${plural(c.videoCount, "video")}${joined}`;
+}
+
 function renderChannel(c) {
     document.title = `${c.name} - OrbitView`;
 
@@ -40,13 +47,11 @@ function renderChannel(c) {
     }
 
     $("chName").textContent = c.name;
-    const joined = c.createdAt
-        ? ` · Joined ${new Date(c.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`
-        : "";
-    $("chStats").textContent = `${plural(c.subscribersCount, "subscriber")} · ${plural(c.videoCount, "video")}${joined}`;
+    $("chStats").textContent = channelStatsText(c);
     $("chDesc").textContent = c.description;
     $("chDesc").hidden = !c.description;
     $("chActions").hidden = !c.isOwner;
+    renderChannelSubscribe(c); // defined in engagement.js
 
     $("channelView").hidden = false;
     loadChannelVideos(c.id);

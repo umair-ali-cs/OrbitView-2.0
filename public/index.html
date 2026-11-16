@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/upload.css">
     <link rel="stylesheet" href="css/video.css" />
     <link rel="stylesheet" href="css/watch.css" />
+    <link rel="stylesheet" href="css/engagement.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
 </head>
@@ -166,12 +167,25 @@
                                     <a class="watch-channel-name" id="wChannel"></a>
                                     <p class="watch-subs" id="wSubs"></p>
                                 </div>
+                                <button class="btn btn--primary subscribe-btn" id="wSubscribe" hidden>Subscribe</button>
                             </div>
-                            <div class="watch-owner-actions" id="wOwnerActions" hidden>
-                                <button class="btn btn--secondary" id="wEditBtn"><i class="fa-solid fa-pen"></i>
-                                    Edit</button>
-                                <button class="btn btn--secondary" id="wDeleteBtn"><i class="fa-solid fa-trash"></i>
-                                    Delete</button>
+
+                            <div class="watch-actions">
+                                <div class="reaction-group">
+                                    <button class="reaction-btn" id="wLike" aria-pressed="false" aria-label="Like">
+                                        <i class="fa-regular fa-thumbs-up"></i><span id="wLikeCount">0</span>
+                                    </button>
+                                    <button class="reaction-btn" id="wDislike" aria-pressed="false"
+                                        aria-label="Dislike">
+                                        <i class="fa-regular fa-thumbs-down"></i><span id="wDislikeCount">0</span>
+                                    </button>
+                                </div>
+                                <div class="watch-owner-actions" id="wOwnerActions" hidden>
+                                    <button class="btn btn--secondary" id="wEditBtn"><i class="fa-solid fa-pen"></i>
+                                        Edit</button>
+                                    <button class="btn btn--secondary" id="wDeleteBtn"><i class="fa-solid fa-trash"></i>
+                                        Delete</button>
+                                </div>
                             </div>
                         </div>
 
@@ -181,6 +195,26 @@
                             <button class="watch-desc-toggle" id="wDescToggle" hidden>Show more</button>
                             <div class="watch-tags" id="wTags"></div>
                         </div>
+
+                        <section class="comments" id="comments">
+                            <h2 class="comments-title" id="commentsTitle">Comments</h2>
+
+                            <form class="comment-form" id="commentForm" novalidate>
+                                <textarea class="auth-input auth-input--plain" id="commentInput" rows="1"
+                                    maxlength="1000" placeholder="Add a comment..."></textarea>
+                                <div class="comment-form__actions" id="commentActions" hidden>
+                                    <span class="cf-hint" id="commentCounter">0 / 1000</span>
+                                    <button type="button" class="btn btn--secondary" id="commentCancel">Cancel</button>
+                                    <button type="submit" class="btn btn--primary" id="commentSubmit"
+                                        disabled>Comment</button>
+                                </div>
+                            </form>
+
+                            <div class="comment-list" id="commentList"></div>
+                            <p class="list-status" id="commentStatus" hidden></p>
+                            <div class="load-more-wrap"><button class="btn btn--secondary" id="commentMore" hidden>Show
+                                    more comments</button></div>
+                        </section>
                     </div>
 
                     <aside class="watch-side">
@@ -213,6 +247,11 @@
                             <p class="channel-stats" id="chStats"></p>
                             <p class="channel-desc" id="chDesc"></p>
                         </div>
+
+                        <div class="channel-subscribe">
+                            <button class="btn btn--primary subscribe-btn" id="chSubscribe" hidden>Subscribe</button>
+                        </div>
+
                         <div class="channel-actions" id="chActions" hidden>
                             <a href="#upload" class="btn btn--primary"><i class="fa-solid fa-upload"></i> Upload</a>
                             <a href="#channel-edit" class="btn btn--secondary"><i class="fa-solid fa-pen"></i> Edit
@@ -577,6 +616,7 @@
     <script src="js/cards.js"></script>
     <script src="js/feed.js"></script>
     <script src="js/watch.js"></script>
+    <script src="js/engagement.js"></script>
 </body>
 
 </html>
