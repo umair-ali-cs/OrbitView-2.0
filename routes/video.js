@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const express = require('express');
 const User = require('../models/User');
 const Video = require('../models/Video');
@@ -277,9 +278,19 @@ router.get('/:id', auth.optional, async (req, res, next) => {
         }
 
         const data = serializeVideo(video);
-        if (data.owner.id) {
-            data.owner.subscribersCount = await Subscription.countDocuments({ channel: data.owner.id });
-        }
+        const ownerId = data.owner.id;
+
+        const [subscribersCount, commentsCount, reaction, subscription] = await Promise.all([
+            ownerId ? Subscription.countDocuments({ channel: ownerId }) : 0,
+            Comment.countDocuments({ video: video._id }),
+            req.userId ? Interaction.findOne({ user: req.userId, video: video._id }).select('type') : null,
+            req.userId && ownerId ? Subscription.exists({ subscriber: req.userId, channel: ownerId }) : null,
+        ]);
+
+        data.owner.subscribersCount = subscribersCount;
+        data.commentsCount = commentsCount;
+        data.myReaction = reaction ? reaction.type : null;
+        data.isSubscribed = Boolean(subscription);
         res.json({ video: data, isOwner });
     } catch (err) {
         next(err);
@@ -315,6 +326,69 @@ router.post('/:id/view', auth.optional, async (req, res, next) => {
         res.json({ views: video.views });
     } catch (err) {
         next(err);
+    }
+});
+
+/* ============================================================
+   PUT /api/video/:id/reaction   body: { type: "like" | "dislike" | "none" }
+   Sets MY reaction to this state. Sending the same thing twice is harmless.
+   ============================================================ */
+const REACTIONS = ['like', 'dislike', 'none'];
+
+router.put('/:id/reaction', auth, async (req, res, next) => {
+    const session = await mongoose.startSession();
+    try {
+        const { id } = req.params;
+        const wanted = req.body.type;
+
+        if (!OBJECT_ID.test(id)) return res.status(404).json({ message: 'Video not found.' });
+        if (!REACTIONS.includes(wanted)) {
+            return res.status(400).json({ message: 'type must be "like", "dislike" or "none".' });
+        }
+
+        const video = await Video.findById(id).select('owner visibility');
+        if (!video || (video.visibility === 'private' && String(video.owner) !== req.userId)) {
+            return res.status(404).json({ message: 'Video not found.' });
+        }
+
+        // The interaction row and the counters change together, or not at all
+        await session.withTransaction(async () => {
+            const previous = await Interaction.findOne({ user: req.userId, video: id }).session(session);
+            const before = previous ? previous.type : 'none';
+            if (before === wanted) return; // nothing to change
+
+            if (wanted === 'none') {
+                await Interaction.deleteOne({ _id: previous._id }, { session });
+            } else if (previous) {
+                previous.type = wanted;
+                await previous.save({ session });
+            } else {
+                await Interaction.create([{ user: req.userId, video: id, type: wanted }], { session });
+            }
+
+            // The +1/-1 comes from comparing the old state with the new one
+            await Video.updateOne(
+                { _id: id },
+                {
+                    $inc: {
+                        likesCount: (wanted === 'like') - (before === 'like'),
+                        dislikesCount: (wanted === 'dislike') - (before === 'dislike'),
+                    },
+                },
+                { session }
+            );
+        });
+
+        const counts = await Video.findById(id).select('likesCount dislikesCount');
+        res.json({
+            reaction: wanted === 'none' ? null : wanted,
+            likesCount: counts.likesCount,
+            dislikesCount: counts.dislikesCount,
+        });
+    } catch (err) {
+        next(err);
+    } finally {
+        await session.endSession();
     }
 });
 
@@ -383,5 +457,6 @@ router.delete('/:id', auth, async (req, res, next) => {
         next(err);
     }
 });
+
 
 module.exports = router;

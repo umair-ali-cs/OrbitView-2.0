@@ -156,7 +156,47 @@ router.get('/:id', auth.optional, async (req, res, next) => {
         }
 
         const isOwner = req.userId === String(user._id);
-        res.json({ channel: await buildChannel(user, isOwner) });
+        const channel = await buildChannel(user, isOwner);
+        channel.isSubscribed = Boolean(req.userId) && !isOwner
+            && Boolean(await Subscription.exists({ subscriber: req.userId, channel: user._id }));
+        res.json({ channel });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// PUT /api/channel/:id/subscription   body: { subscribed: true | false }
+// Sets MY subscription to this state; repeating it is harmless.
+router.put('/:id/subscription', auth, async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { subscribed } = req.body;
+
+        if (!OBJECT_ID.test(id)) return res.status(404).json({ message: 'Channel not found.' });
+        if (typeof subscribed !== 'boolean') {
+            return res.status(400).json({ message: '"subscribed" must be true or false.' });
+        }
+        if (id === req.userId) {
+            return res.status(400).json({ message: 'You cannot subscribe to your own channel.' });
+        }
+
+        const owner = await User.findById(id).select('channel.hasChannel');
+        if (!owner || !owner.channel.hasChannel) {
+            return res.status(404).json({ message: 'Channel not found.' });
+        }
+
+        if (subscribed) {
+            try {
+                await Subscription.create({ subscriber: req.userId, channel: id });
+            } catch (err) {
+                if (err.code !== 11000) throw err; // duplicate key = already subscribed, which is fine
+            }
+        } else {
+            await Subscription.deleteOne({ subscriber: req.userId, channel: id });
+        }
+
+        const subscribersCount = await Subscription.countDocuments({ channel: id });
+        res.json({ subscribed, subscribersCount });
     } catch (err) {
         next(err);
     }

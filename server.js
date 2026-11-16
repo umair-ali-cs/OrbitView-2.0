@@ -34,6 +34,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/channel', require('./routes/channel'));
 app.use('/api/video', require('./routes/video'));
+app.use('/api/comments', require('./routes/comment'));
 app.use('/api', apiNotFound);
 app.use(errorHandler);
 
