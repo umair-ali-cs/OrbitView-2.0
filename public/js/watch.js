@@ -60,7 +60,7 @@ function createRecCard(video) {
 
     const meta = el("div", "rec-card__meta");
     const title = el("a", "rec-card__title", video.title);
-    title.href = `#watch/${video.id}`;
+    title.href = videoHref(video);
     const channel = el("a", "rec-card__channel", video.owner.name);
     channel.href = `#channel/${video.owner.id}`;
     const stats = el("p", "rec-card__stats", `${viewsLabel(video.views)} · ${timeAgo(video.createdAt)}`);
