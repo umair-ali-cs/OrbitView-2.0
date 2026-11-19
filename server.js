@@ -35,6 +35,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/channel', require('./routes/channel'));
 app.use('/api/video', require('./routes/video'));
 app.use('/api/comments', require('./routes/comment'));
+app.use('/api/user', require('./routes/user'));
 app.use('/api', apiNotFound);
 app.use(errorHandler);
 

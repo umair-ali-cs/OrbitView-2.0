@@ -25,6 +25,7 @@ async function toggleSubscription(channelId, currentlySubscribed, button, onDone
             { subscribed: !currentlySubscribed }
         );
         onDone(subscribed, subscribersCount);
+        window.dispatchEvent(new CustomEvent("subscriptions:changed"));
     } catch (err) {
         showToast(err.message, "error");
     } finally {

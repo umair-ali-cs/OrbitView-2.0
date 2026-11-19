@@ -1,0 +1,202 @@
+/* ============================================================
+   library.css: history, liked, subscriptions, sidebar list, settings
+   ============================================================ */
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.page-head .page-heading {
+    margin-bottom: 0;
+}
+
+/* ── History cards ───────────────────────────────────────── */
+.video-card--history {
+    position: relative;
+}
+
+.card-remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .75);
+    color: #fff;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity var(--transition), background var(--transition);
+}
+
+.video-card--history:hover .card-remove,
+.card-remove:focus-visible {
+    opacity: 1;
+}
+
+.card-remove:hover {
+    background: var(--accent);
+}
+
+@media (hover: none) {
+    .card-remove {
+        opacity: 1;
+    }
+}
+
+/* ── Subscriptions channel strip ─────────────────────────── */
+.channel-strip {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 4px 0 20px;
+    scrollbar-width: thin;
+}
+
+.strip-channel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 84px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.strip-channel__avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.strip-channel__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.strip-channel__name {
+    max-width: 84px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.strip-channel:hover .strip-channel__name {
+    color: var(--text-primary);
+}
+
+/* ── Sidebar subscriptions ───────────────────────────────── */
+.sidebar-subs {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-light);
+}
+
+.sidebar-subs__title {
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.sidebar-sub {
+    gap: 14px;
+    padding: 8px 12px;
+}
+
+.sidebar-sub__avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sidebar-sub__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sidebar-sub span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 1280px) {
+    .sidebar-subs__title {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar-subs__title {
+        display: block;
+    }
+}
+
+/* ── Settings ────────────────────────────────────────────── */
+.settings-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.settings-wrap>h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+}
+
+.settings-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.settings-card .auth-submit {
+    width: auto;
+    align-self: flex-start;
+    padding: 10px 24px;
+}
+
+.settings-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.settings-note {
+    font-size: 14px;
+    color: var(--text-secondary);
+}

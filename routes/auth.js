@@ -117,7 +117,7 @@ router.put('/password', auth, async (req, res) => {
     }
 
     if (!(await user.comparePassword(currentPassword))) {
-      return res.status(401).json({ message: 'Current password is incorrect.' });
+      return res.status(400).json({ message: 'Current password is incorrect.' });
     }
 
     user.password = newPassword; // validated, then hashed by the pre-save hook
