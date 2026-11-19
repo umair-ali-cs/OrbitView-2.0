@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="css/polish.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 
 <body>
@@ -33,16 +34,21 @@
                 <i class="fa-solid fa-bars"></i>
             </button>
             <a href="#home" class="logo" aria-label="OrbitView home">
-                <i class="fa-solid fa-globe logo__icon"></i>
-                <span class="logo__text">OrbitView</span>
+                <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M9 6l18 10-18 10z" fill="currentColor" stroke="currentColor" stroke-width="3"
+                        stroke-linejoin="round" />
+                </svg>
+                <span class="logo__text">Orbit<span class="logo__accent">View</span></span>
             </a>
         </div>
 
         <div class="topbar__center">
             <form class="search-form" id="searchForm" role="search">
-                <input type="search" class="search-input" id="searchInput" placeholder="Search" autocomplete="off"
-                    aria-label="Search videos" />
-                <button type="submit" class="search-btn" aria-label="Submit search"><i
+                <input type="search" class="search-input" id="searchInput" placeholder="Search videos..."
+                    autocomplete="off" aria-label="Search videos" />
+                <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden><i
+                        class="fa-solid fa-xmark"></i></button>
+                <button type="submit" class="search-btn" aria-label="Search"><i
                         class="fa-solid fa-magnifying-glass"></i></button>
             </form>
             <button class="icon-btn mobile-search-btn" id="mobileSearchBtn" aria-label="Open search">
@@ -52,8 +58,9 @@
 
         <div class="topbar__right">
             <a href="#upload" class="icon-btn user-only" title="Upload video" aria-label="Upload video" hidden>
-                <i class="fa-solid fa-circle-plus"></i>
+                <i class="fa-solid fa-arrow-up-from-bracket"></i>
             </a>
+
             <button class="signin-btn guest-only" data-open-auth="signin">
                 <i class="fa-regular fa-circle-user"></i><span>Sign in</span>
             </button>
@@ -72,6 +79,7 @@
                     channel</a>
                 <a href="#history" class="user-dropdown__item"><i class="fa-solid fa-clock-rotate-left"></i> Watch
                     history</a>
+                <a href="#liked" class="user-dropdown__item"><i class="fa-solid fa-thumbs-up"></i> Liked videos</a>
                 <a href="#settings" class="user-dropdown__item"><i class="fa-solid fa-gear"></i> Settings</a>
                 <button class="user-dropdown__item user-dropdown__item--danger" id="signOutBtn">
                     <i class="fa-solid fa-right-from-bracket"></i> Sign out
@@ -79,7 +87,6 @@
             </div>
         </div>
     </header>
-
     <!-- Mobile search bar -->
     <div class="mobile-search-bar" id="mobileSearchBar">
         <form class="search-form search-form--mobile" id="mobileSearchForm" role="search">
@@ -97,28 +104,18 @@
     <div class="layout">
 
         <aside class="sidebar" id="sidebar">
-            <nav class="sidebar__nav">
+            <nav class="sidebar__nav" aria-label="Main">
                 <ul class="nav-list">
                     <li class="nav-item"><a href="#home" class="nav-link" data-page="home"><i
                                 class="fa-solid fa-house"></i><span>Home</span></a></li>
                     <li class="nav-item"><a href="#shorts" class="nav-link" data-page="shorts"><i
-                                class="fa-solid fa-film"></i><span>Shorts</span></a></li>
+                                class="fa-solid fa-bolt"></i><span>Shorts</span></a></li>
                     <li class="nav-item"><a href="#subscriptions" class="nav-link" data-page="subscriptions"><i
-                                class="fa-solid fa-rss"></i><span>Subscriptions</span></a></li>
-                    <li class="nav-item user-only" hidden><a href="#my-channel" class="nav-link"
-                            data-page="my-channel"><i class="fa-solid fa-circle-user"></i><span>Your channel</span></a>
-                    </li>
-                    <li class="nav-item"><a href="#history" class="nav-link" data-page="history"><i
-                                class="fa-solid fa-clock-rotate-left"></i><span>History</span></a></li>
-                    <li class="nav-item"><a href="#liked" class="nav-link" data-page="liked"><i
-                                class="fa-solid fa-thumbs-up"></i><span>Liked videos</span></a></li>
-                    <li class="nav-item"><a href="#settings" class="nav-link" data-page="settings"><i
-                                class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+                                class="fa-solid fa-layer-group"></i><span>Subscriptions</span></a></li>
+                    <li class="nav-divider" role="presentation"></li>
+                    <li class="nav-item"><a href="#library" class="nav-link" data-page="library"><i
+                                class="fa-solid fa-circle-play"></i><span>Library</span></a></li>
                 </ul>
-                <div class="sidebar-subs" id="sidebarSubs" hidden>
-                    <h3 class="sidebar-subs__title">Subscriptions</h3>
-                    <ul class="nav-list" id="sidebarSubsList"></ul>
-                </div>
             </nav>
         </aside>
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -151,9 +148,10 @@
                 </div>
             </section>
 
+            <!-- Search Bar -->
             <section class="page" id="page-search">
-                <h2 class="page-heading" id="searchHeading"></h2>
-                <div class="video-grid" id="searchGrid"></div>
+                <p class="search-count" id="searchHeading"></p>
+                <div class="result-list" id="searchGrid"></div>
                 <p class="list-status" id="searchStatus" hidden></p>
                 <div class="load-more-wrap"><button class="btn btn--secondary" id="searchMore" hidden>Load more</button>
                 </div>
@@ -553,14 +551,21 @@
     <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
         <div class="auth-modal">
             <div class="auth-modal__header">
-                <div class="auth-modal__logo"><i class="fa-solid fa-globe"></i><span>OrbitView</span></div>
+                <div class="auth-modal__logo">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M9 6l18 10-18 10z" fill="currentColor" stroke="currentColor" stroke-width="3"
+                            stroke-linejoin="round" />
+                    </svg>
+                    <span>OrbitView</span>
+                </div>
                 <button class="auth-modal__close" id="authModalClose" aria-label="Close"><i
                         class="fa-solid fa-xmark"></i></button>
             </div>
 
+            <!-- Hidden by CSS; the script still uses these to track the active form -->
             <div class="auth-modal__tabs" role="tablist">
                 <button class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true"
-                    data-auth-tab="signin">Sign in</button>
+                    data-auth-tab="signin">Log in</button>
                 <button class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" data-auth-tab="signup">Create
                     account</button>
             </div>
@@ -569,13 +574,13 @@
 
                 <form class="auth-form active" id="formSignIn" novalidate>
                     <h2 class="auth-form__title" id="authModalTitle">Welcome back</h2>
-                    <p class="auth-form__subtitle">Sign in to your OrbitView account</p>
+                    <p class="auth-form__subtitle">Log in to continue watching</p>
                     <div id="signInMessage" class="auth-message"></div>
 
                     <div class="auth-field">
                         <label for="signInEmail">Email address</label>
                         <div class="auth-input-wrap">
-                            <input type="email" class="auth-input" id="signInEmail" placeholder="you@example.com"
+                            <input type="email" class="auth-input" id="signInEmail" placeholder="Email address"
                                 autocomplete="email" required />
                             <i class="fa-regular fa-envelope"></i>
                         </div>
@@ -584,7 +589,7 @@
                         <label for="signInPassword">Password</label>
                         <div class="auth-input-wrap">
                             <input type="password" class="auth-input auth-input--password" id="signInPassword"
-                                placeholder="Your password" autocomplete="current-password" required />
+                                placeholder="Password" autocomplete="current-password" required />
                             <i class="fa-solid fa-lock"></i>
                             <button type="button" class="toggle-pw" aria-label="Show or hide password"
                                 data-target="signInPassword"><i class="fa-regular fa-eye"></i></button>
@@ -592,30 +597,29 @@
                     </div>
 
                     <button type="submit" class="auth-submit" id="signInSubmit">
-                        <span class="spinner"></span>
-                        <span class="btn-text"><i class="fa-solid fa-right-to-bracket"></i> Sign in</span>
+                        <span class="spinner"></span><span class="btn-text">Log in</span>
                     </button>
-                    <p class="auth-switch">Don't have an account? <a role="button" data-auth-tab="signup">Create one</a>
-                    </p>
+                    <div class="auth-divider"><span>or</span></div>
+                    <p class="auth-switch">New here? <a role="button" data-auth-tab="signup">Create account</a></p>
                 </form>
 
                 <form class="auth-form" id="formSignUp" novalidate>
-                    <h2 class="auth-form__title">Join OrbitView</h2>
-                    <p class="auth-form__subtitle">Create your free account</p>
+                    <h2 class="auth-form__title">Create account</h2>
+                    <p class="auth-form__subtitle">Join OrbitView and start sharing</p>
                     <div id="signUpMessage" class="auth-message"></div>
 
                     <div class="auth-field">
                         <label for="signUpUsername">Username</label>
                         <div class="auth-input-wrap">
-                            <input type="text" class="auth-input" id="signUpUsername" placeholder="coolcreator123"
+                            <input type="text" class="auth-input" id="signUpUsername" placeholder="Username"
                                 autocomplete="username" required />
-                            <i class="fa-solid fa-at"></i>
+                            <i class="fa-regular fa-user"></i>
                         </div>
                     </div>
                     <div class="auth-field">
                         <label for="signUpEmail">Email address</label>
                         <div class="auth-input-wrap">
-                            <input type="email" class="auth-input" id="signUpEmail" placeholder="you@example.com"
+                            <input type="email" class="auth-input" id="signUpEmail" placeholder="Email address"
                                 autocomplete="email" required />
                             <i class="fa-regular fa-envelope"></i>
                         </div>
@@ -624,7 +628,7 @@
                         <label for="signUpPassword">Password</label>
                         <div class="auth-input-wrap">
                             <input type="password" class="auth-input auth-input--password" id="signUpPassword"
-                                placeholder="At least 6 characters" autocomplete="new-password" required />
+                                placeholder="Password (at least 6 characters)" autocomplete="new-password" required />
                             <i class="fa-solid fa-lock"></i>
                             <button type="button" class="toggle-pw" aria-label="Show or hide password"
                                 data-target="signUpPassword"><i class="fa-regular fa-eye"></i></button>
@@ -634,18 +638,18 @@
                         <label for="signUpConfirm">Confirm password</label>
                         <div class="auth-input-wrap">
                             <input type="password" class="auth-input auth-input--password" id="signUpConfirm"
-                                placeholder="Repeat password" autocomplete="new-password" required />
-                            <i class="fa-solid fa-shield-halved"></i>
+                                placeholder="Confirm password" autocomplete="new-password" required />
+                            <i class="fa-solid fa-lock"></i>
                             <button type="button" class="toggle-pw" aria-label="Show or hide password"
                                 data-target="signUpConfirm"><i class="fa-regular fa-eye"></i></button>
                         </div>
                     </div>
 
                     <button type="submit" class="auth-submit" id="signUpSubmit">
-                        <span class="spinner"></span>
-                        <span class="btn-text"><i class="fa-solid fa-user-plus"></i> Create account</span>
+                        <span class="spinner"></span><span class="btn-text">Sign up</span>
                     </button>
-                    <p class="auth-switch">Already have an account? <a role="button" data-auth-tab="signin">Sign in</a>
+                    <div class="auth-divider"><span>or</span></div>
+                    <p class="auth-switch">Already have an account? <a role="button" data-auth-tab="signin">Log in</a>
                     </p>
                 </form>
 
@@ -738,6 +742,7 @@
     <script src="js/library.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/polish.js"></script>
+    <script src="js/menus.js"></script>
 </body>
 
 </html>

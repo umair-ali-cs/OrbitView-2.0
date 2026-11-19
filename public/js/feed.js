@@ -122,9 +122,15 @@ const searchList = mountVideoList({
     grid: $("searchGrid"),
     status: $("searchStatus"),
     moreBtn: $("searchMore"),
-    makeCard: createVideoCard,
+    makeCard: createResultCard,
     emptyText: "No videos found. Try different words (search matches whole words).",
-    fetchPage: (page) => api.get(`/video/search?q=${encodeURIComponent(searchState.q)}&limit=${PAGE_SIZE}&page=${page}`),
+    fetchPage: async (page) => {
+        const data = await api.get(`/video/search?q=${encodeURIComponent(searchState.q)}&limit=${PAGE_SIZE}&page=${page}`);
+        $("searchHeading").textContent = data.total === 0
+            ? "No results"
+            : data.total === 1 ? "1 result" : `About ${data.total.toLocaleString()} results`;
+        return data;
+    },
 });
 
 function decodeQuery(raw = "") {
@@ -137,7 +143,8 @@ App.register("search", {
         searchState.q = q;
         $("searchInput").value = q;
         $("mobileSearchInput").value = q;
-        $("searchHeading").textContent = q ? `Results for “${q}”` : "Search";
+        syncSearchClear(); // defined in app.js
+        $("searchHeading").textContent = "";
 
         if (q.length < 2) return searchList.clear("Type at least 2 characters to search.");
         searchList.reload();

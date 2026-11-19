@@ -16,8 +16,7 @@ function initials(name = "") {
 
 // Same name always gets the same colour
 function avatarColor(name = "") {
-    const palette = ["#e53935", "#8e24aa", "#1e88e5", "#00897b", "#f4511e", "#6d4c41", "#546e7a"];
-    let hash = 0;
+    const palette = ["#6d4aff", "#8b5cf6", "#5b4de0", "#7c3aed", "#a855f7", "#6366f1", "#9333ea"]; let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
     return palette[Math.abs(hash) % palette.length];
 }
@@ -74,4 +73,15 @@ function timeAgo(dateStr) {
         if (n >= 1) return `${n} ${name}${n > 1 ? "s" : ""} ago`;
     }
     return "just now";
+}
+
+// Copy a link to a page of this site, e.g. copyLink("#watch/123")
+async function copyLink(hash) {
+    const url = `${location.origin}${location.pathname}${hash}`;
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast("Link copied to clipboard.");
+    } catch {
+        showToast("Couldn't copy the link.", "error");
+    }
 }

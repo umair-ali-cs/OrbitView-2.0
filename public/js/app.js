@@ -4,8 +4,11 @@
    Router: URL hash -> page.   #home, #channel/123, #history ...
    ============================================================ */
 const PROTECTED_PAGES = new Set([
-    "subscriptions", "my-channel", "channel-edit", "history", "liked", "settings", "upload",
+    "subscriptions", "library", "my-channel", "channel-edit", "history", "liked", "settings", "upload",
 ]);
+
+// Pages that belong to a rail item: Library stays highlighted on History and Liked
+const NAV_GROUP = { history: "library", liked: "library" };
 
 // Routes that share one page section
 const PAGE_SECTIONS = { "my-channel": "channel-form", "channel-edit": "channel-form" };
@@ -47,11 +50,12 @@ function showPage(page, params = []) {
     } else {
         $("page-notfound").classList.add("active");
     }
-    
+
+    const navPage = NAV_GROUP[page] || page;
     document.querySelectorAll(".sidebar [data-page]").forEach((a) =>
-        a.closest(".nav-item").classList.toggle("nav-item--active", a.dataset.page === page));
+        a.closest(".nav-item").classList.toggle("nav-item--active", a.dataset.page === navPage));
     document.querySelectorAll(".bottom-nav [data-page]").forEach((a) =>
-        a.classList.toggle("bottom-nav__item--active", a.dataset.page === page));
+        a.classList.toggle("bottom-nav__item--active", a.dataset.page === navPage));
 
     window.scrollTo(0, 0);
 }
@@ -91,11 +95,12 @@ function closeSidebar() {
     document.body.style.overflow = "";
 }
 
-$("hamburgerBtn").addEventListener("click", () =>
-    $("sidebar").classList.contains("open") ? closeSidebar() : openSidebar());
-$("sidebarOverlay").addEventListener("click", closeSidebar);
-$("sidebar").addEventListener("click", (e) => {
-    if (e.target.closest("a") && window.innerWidth <= 768) closeSidebar();
+$("hamburgerBtn").addEventListener("click", () => {
+    if (window.innerWidth > 768) {
+        document.body.classList.toggle("rail-hidden"); // desktop: hide or show the rail
+    } else {
+        $("sidebar").classList.contains("open") ? closeSidebar() : openSidebar();
+    }
 });
 
 /* ============================================================
@@ -105,7 +110,9 @@ function openMobileSearch() {
     $("mobileSearchBar").classList.add("visible");
     $("mobileSearchInput").focus();
 }
-function closeMobileSearch() { $("mobileSearchBar").classList.remove("visible"); }
+function closeMobileSearch() {
+    $("mobileSearchBar").classList.remove("visible");
+}
 
 $("mobileSearchBtn").addEventListener("click", openMobileSearch);
 $("mobileSearchBack").addEventListener("click", closeMobileSearch);
@@ -116,6 +123,17 @@ function runSearch(query) {
     closeMobileSearch();
     location.hash = `search/${encodeURIComponent(q)}`;
 }
+
+// The small ✕ inside the search box
+function syncSearchClear() {
+    $("searchClear").hidden = $("searchInput").value === "";
+}
+$("searchInput").addEventListener("input", syncSearchClear);
+$("searchClear").addEventListener("click", () => {
+    $("searchInput").value = "";
+    syncSearchClear();
+    $("searchInput").focus();
+});
 
 $("searchForm").addEventListener("submit", (e) => {
     e.preventDefault();

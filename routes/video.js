@@ -195,19 +195,22 @@ router.get('/search', async (req, res, next) => {
         if (q.length < 2) return res.status(400).json({ message: 'Type at least 2 characters to search.' });
 
         const { limit, page, skip } = pageParams(req.query);
-        const docs = await Video.find(
-            { $text: { $search: q }, visibility: 'public' },
-            { score: { $meta: 'textScore' } }
-        )
-            .sort({ score: { $meta: 'textScore' } })
-            .skip(skip)
-            .limit(limit + 1)
-            .populate('owner', OWNER_FIELDS);
+        const filter = { $text: { $search: q }, visibility: 'public' };
+
+        const [docs, total] = await Promise.all([
+            Video.find(filter, { score: { $meta: 'textScore' } })
+                .sort({ score: { $meta: 'textScore' } })
+                .skip(skip)
+                .limit(limit + 1)
+                .populate('owner', OWNER_FIELDS),
+            Video.countDocuments(filter),
+        ]);
 
         res.json({
             videos: docs.slice(0, limit).map(serializeVideo),
             page,
             hasMore: docs.length > limit,
+            total,
         });
     } catch (err) {
         next(err);

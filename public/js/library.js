@@ -140,34 +140,31 @@ async function showSubscriptions() {
 App.register("subscriptions", { show: showSubscriptions });
 
 /* ============================================================
-   Sidebar subscriptions list
+   Library hub: a peek at History and Liked videos
    ============================================================ */
-async function refreshSidebarSubscriptions() {
-    if (!Auth.isLoggedIn()) {
-        $("sidebarSubs").hidden = true;
-        $("sidebarSubsList").replaceChildren();
-        return;
-    }
-
+async function fillPreview(grid, status, request, emptyText) {
+    grid.replaceChildren();
+    status.hidden = true;
     try {
-        const { channels } = await api.get("/user/subscriptions");
-        const items = channels.slice(0, 12).map((channel) => {
-            const item = el("li", "nav-item");
-            const link = el("a", "nav-link sidebar-sub");
-            link.href = `#channel/${channel.id}`;
-            link.title = channel.name;
-            link.append(avatarBubble(channel, "sidebar-sub__avatar"), el("span", "", channel.name));
-            item.appendChild(link);
-            return item;
-        });
-
-        $("sidebarSubsList").replaceChildren(...items);
-        $("sidebarSubs").hidden = items.length === 0;
-    } catch {
-        // the sidebar list is a nicety; ignore failures
+        const videos = await request();
+        grid.append(...videos.slice(0, 8).map(createVideoCard));
+        if (videos.length === 0) {
+            status.textContent = emptyText;
+            status.hidden = false;
+        }
+    } catch (err) {
+        status.textContent = err.message;
+        status.hidden = false;
     }
 }
 
-window.addEventListener("auth:change", refreshSidebarSubscriptions);
-window.addEventListener("subscriptions:changed", refreshSidebarSubscriptions);
-refreshSidebarSubscriptions();
+App.register("library", {
+    show() {
+        fillPreview($("libHistoryGrid"), $("libHistoryStatus"),
+            async () => (await api.get("/user/history")).history,
+            "Videos you watch while signed in will show up here.");
+        fillPreview($("libLikedGrid"), $("libLikedStatus"),
+            async () => (await api.get("/user/liked?limit=8")).videos,
+            "Videos you like will show up here.");
+    },
+});

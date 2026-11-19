@@ -11,7 +11,7 @@ function fallbackThumb() {
   return box;
 }
 
-// The clickable thumbnail shared by both card types
+// The clickable thumbnail shared by every card type
 function thumbNode(video, className, showShortBadge = false) {
   const link = el("a", className);
   link.href = videoHref(video);
@@ -57,27 +57,65 @@ function createAvatar(owner) {
   return link;
 }
 
+// The ⋮ button. menus.js listens for clicks on it.
+function createMenuButton() {
+  const button = el("button", "card-menu-btn");
+  button.type = "button";
+  button.setAttribute("aria-label", "More options");
+  button.setAttribute("aria-haspopup", "menu");
+  button.appendChild(el("i", "fa-solid fa-ellipsis-vertical"));
+  return button;
+}
+
+// What the ⋮ menu needs to know about a card
+function tagCard(card, video) {
+  card.dataset.videoId = video.id;
+  card.dataset.href = videoHref(video);
+  card.dataset.ownerId = video.owner.id || "";
+}
+
+const statsLine = (video) =>
+  `${formatCount(video.views)} ${video.views === 1 ? "view" : "views"} · ${timeAgo(video.createdAt)}`;
+
 function createVideoCard(video) {
   const card = el("article", "video-card");
+  tagCard(card, video);
   card.appendChild(thumbNode(video, "video-card__thumb", true));
 
   const info = el("div", "video-card__info");
   info.appendChild(createAvatar(video.owner));
 
   const meta = el("div", "video-card__meta");
-
   const title = el("a", "video-card__title", video.title);
   title.href = videoHref(video);
-
   const channel = el("a", "video-card__channel", video.owner.name);
   channel.href = `#channel/${video.owner.id}`;
+  meta.append(title, channel, el("p", "video-card__stats", statsLine(video)));
 
-  const views = `${formatCount(video.views)} ${video.views === 1 ? "view" : "views"}`;
-  const stats = el("p", "video-card__stats", `${views} · ${timeAgo(video.createdAt)}`);
-
-  meta.append(title, channel, stats);
-  info.appendChild(meta);
+  info.append(meta, createMenuButton());
   card.appendChild(info);
+  return card;
+}
+
+// Search results: a wide row with the description under the channel
+function createResultCard(video) {
+  const card = el("article", "result-card");
+  tagCard(card, video);
+  card.appendChild(thumbNode(video, "result-card__thumb", true));
+
+  const body = el("div", "result-card__body");
+  const title = el("a", "result-card__title", video.title);
+  title.href = videoHref(video);
+
+  const channel = el("div", "result-card__channel");
+  const name = el("a", "", video.owner.name);
+  name.href = `#channel/${video.owner.id}`;
+  channel.append(createAvatar(video.owner), name);
+
+  body.append(title, el("p", "result-card__stats", statsLine(video)), channel);
+  if (video.description) body.appendChild(el("p", "result-card__desc", video.description));
+
+  card.append(body, createMenuButton());
   return card;
 }
 
