@@ -77,20 +77,25 @@ function tagCard(card, video) {
 const statsLine = (video) =>
   `${formatCount(video.views)} ${video.views === 1 ? "view" : "views"} · ${timeAgo(video.createdAt)}`;
 
-function createVideoCard(video) {
+function createVideoCard(video, options = {}) {
   const card = el("article", "video-card");
   tagCard(card, video);
   card.appendChild(thumbNode(video, "video-card__thumb", true));
 
   const info = el("div", "video-card__info");
-  info.appendChild(createAvatar(video.owner));
+  if (!options.compact) info.appendChild(createAvatar(video.owner));
 
   const meta = el("div", "video-card__meta");
   const title = el("a", "video-card__title", video.title);
   title.href = videoHref(video);
-  const channel = el("a", "video-card__channel", video.owner.name);
-  channel.href = `#channel/${video.owner.id}`;
-  meta.append(title, channel, el("p", "video-card__stats", statsLine(video)));
+  meta.appendChild(title);
+
+  if (!options.compact) {
+    const channel = el("a", "video-card__channel", video.owner.name);
+    channel.href = `#channel/${video.owner.id}`;
+    meta.appendChild(channel);
+  }
+  meta.appendChild(el("p", "video-card__stats", statsLine(video)));
 
   info.append(meta, createMenuButton());
   card.appendChild(info);
@@ -129,5 +134,31 @@ function createShortCard(video) {
 
   info.append(title, el("p", "short-card__stats", `${formatCount(video.views)} ${video.views === 1 ? "view" : "views"}`));
   card.appendChild(info);
+  return card;
+}
+
+// A Short on a channel page: the title and a like count sit on top of the picture
+function createShortTile(video) {
+  const card = el("article", "short-tile");
+  tagCard(card, video);
+  card.appendChild(thumbNode(video, "short-tile__media"));
+
+  const caption = el("div", "short-tile__caption");
+  const title = el("a", "short-tile__title", video.title);
+  title.href = videoHref(video);
+  caption.append(title, el("p", "short-tile__tag", video.tags[0] ? `#${video.tags[0]}` : "#shorts"));
+
+  const side = el("div", "short-tile__side");
+  const likes = el("span", "short-tile__stat");
+  likes.append(el("i", "fa-solid fa-thumbs-up"), el("span", "", formatCount(video.likesCount)));
+
+  const share = el("button", "short-tile__share");
+  share.type = "button";
+  share.dataset.share = videoHref(video);
+  share.setAttribute("aria-label", "Share");
+  share.appendChild(el("i", "fa-solid fa-share"));
+
+  side.append(likes, share);
+  card.append(caption, side);
   return card;
 }

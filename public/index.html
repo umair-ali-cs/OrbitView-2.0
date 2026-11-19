@@ -167,7 +167,15 @@
                             <video id="watchPlayer" controls playsinline preload="metadata"></video>
                         </div>
 
-                        <h1 class="watch-title" id="wTitle"></h1>
+                        <div class="watch-title-row">
+                            <h1 class="watch-title" id="wTitle"></h1>
+                            <div class="watch-owner-actions" id="wOwnerActions" hidden>
+                                <button class="round-btn" id="wEditBtn" title="Edit video" aria-label="Edit video"><i
+                                        class="fa-solid fa-pen"></i></button>
+                                <button class="round-btn" id="wDeleteBtn" title="Delete video"
+                                    aria-label="Delete video"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
 
                         <div class="watch-bar">
                             <div class="watch-channel">
@@ -189,19 +197,15 @@
                                         <i class="fa-regular fa-thumbs-down"></i><span id="wDislikeCount">0</span>
                                     </button>
                                 </div>
-                                <div class="watch-owner-actions" id="wOwnerActions" hidden>
-                                    <button class="btn btn--secondary" id="wEditBtn"><i class="fa-solid fa-pen"></i>
-                                        Edit</button>
-                                    <button class="btn btn--secondary" id="wDeleteBtn"><i class="fa-solid fa-trash"></i>
-                                        Delete</button>
-                                </div>
+                                <button class="round-btn" id="wShare" data-share="#home" title="Share"
+                                    aria-label="Share"><i class="fa-solid fa-share"></i></button>
                             </div>
                         </div>
 
                         <div class="watch-desc-box">
                             <p class="watch-meta" id="wMeta"></p>
                             <p class="watch-desc" id="wDesc"></p>
-                            <button class="watch-desc-toggle" id="wDescToggle" hidden>Show more</button>
+                            <button class="watch-desc-toggle" id="wDescToggle" hidden>...more</button>
                             <div class="watch-tags" id="wTags"></div>
                         </div>
 
@@ -209,8 +213,11 @@
                             <h2 class="comments-title" id="commentsTitle">Comments</h2>
 
                             <form class="comment-form" id="commentForm" novalidate>
-                                <textarea class="auth-input auth-input--plain" id="commentInput" rows="1"
-                                    maxlength="1000" placeholder="Add a comment..."></textarea>
+                                <div class="comment-form__row">
+                                    <div class="comment-me" id="commentMe"></div>
+                                    <textarea class="auth-input auth-input--plain" id="commentInput" rows="1"
+                                        maxlength="1000" placeholder="Add a comment..."></textarea>
+                                </div>
                                 <div class="comment-form__actions" id="commentActions" hidden>
                                     <span class="cf-hint" id="commentCounter">0 / 1000</span>
                                     <button type="button" class="btn btn--secondary" id="commentCancel">Cancel</button>
@@ -233,7 +240,7 @@
                     </aside>
                 </div>
             </section>
-
+            
             <!-- Shorts player: #shorts or #shorts/<videoId> -->
             <section class="page" id="page-shorts">
                 <div class="shorts-page">
@@ -350,33 +357,46 @@
                 </div>
             </section>
 
-            <!-- Channel page (public): #channel/<userId> -->
+            <!-- Channel page: #channel/<userId> -->
             <section class="page" id="page-channel">
-                <div class="channel-state" id="channelState" hidden></div>
+                <p class="list-status" id="channelState" hidden></p>
+
                 <div id="channelView" hidden>
                     <div class="channel-cover" id="chCover"></div>
+
                     <div class="channel-head">
                         <div class="channel-avatar" id="chAvatar"></div>
+
                         <div class="channel-info">
                             <h1 id="chName"></h1>
                             <p class="channel-stats" id="chStats"></p>
-                            <p class="channel-desc" id="chDesc"></p>
+                            <button type="button" class="channel-desc-link" id="chDescLink">
+                                <span id="chDesc"></span><i class="fa-solid fa-chevron-right"></i>
+                            </button>
                         </div>
 
-                        <div class="channel-subscribe">
+                        <div class="channel-buttons">
                             <button class="btn btn--primary subscribe-btn" id="chSubscribe" hidden>Subscribe</button>
-                        </div>
-
-                        <div class="channel-actions" id="chActions" hidden>
-                            <a href="#upload" class="btn btn--primary"><i class="fa-solid fa-upload"></i> Upload</a>
-                            <a href="#channel-edit" class="btn btn--secondary"><i class="fa-solid fa-pen"></i> Edit
-                                channel</a>
+                            <div id="chActions" hidden>
+                                <a href="#upload" class="btn btn--primary"><i
+                                        class="fa-solid fa-arrow-up-from-bracket"></i> Upload</a>
+                                <a href="#channel-edit" class="btn btn--outline-pill">Edit channel</a>
+                            </div>
                         </div>
                     </div>
-                    <div class="channel-tabs">
+
+                    <div class="channel-tabs" role="tablist">
                         <button class="channel-tab active" data-tab="videos">Videos</button>
                         <button class="channel-tab" data-tab="shorts">Shorts</button>
+                        <button class="channel-tab" data-tab="about">About</button>
                     </div>
+
+                    <div class="channel-about" id="chAbout" hidden>
+                        <h2>About</h2>
+                        <p class="channel-about__desc" id="chAboutDesc"></p>
+                        <ul class="about-facts" id="chAboutFacts"></ul>
+                    </div>
+
                     <div class="video-grid" id="chGrid"></div>
                     <p class="list-status" id="chStatus" hidden></p>
                     <div class="load-more-wrap"><button class="btn btn--secondary" id="chMore" hidden>Load more</button>
@@ -386,50 +406,60 @@
 
             <!-- Create / edit channel form: shared by #my-channel and #channel-edit -->
             <section class="page" id="page-channel-form">
-                <div class="channel-form-wrap">
+                <div class="cf-card">
                     <h2 id="channelFormTitle"></h2>
-                    <p class="channel-form__sub" id="channelFormSub"></p>
+                    <p class="cf-sub" id="channelFormSub"></p>
 
                     <form id="channelForm" novalidate>
                         <div id="channelFormMessage" class="auth-message"></div>
 
-                        <div class="auth-field">
-                            <label>Cover image</label>
-                            <div class="cf-cover" id="coverPreview"><i class="fa-regular fa-image"></i></div>
+                        <div class="cf-media">
+                            <button type="button" class="cf-cover" id="coverPick" aria-label="Upload cover image">
+                                <span class="cf-cover__empty" id="coverEmpty"><i
+                                        class="fa-regular fa-image"></i><span>Upload cover</span></span>
+                                <span class="cf-cover__img" id="coverPreview" hidden></span>
+                            </button>
+                            <button type="button" class="cf-avatar" id="avatarPick" aria-label="Upload avatar">
+                                <span class="cf-avatar__empty" id="avatarEmpty"><i
+                                        class="fa-regular fa-user"></i><span>Upload avatar</span></span>
+                                <span class="cf-avatar__img" id="avatarPreview" hidden></span>
+                            </button>
                             <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden />
-                            <div class="cf-image-actions">
-                                <button type="button" class="btn btn--secondary" id="coverPick">Choose cover</button>
-                                <span class="cf-hint">JPG, PNG or WebP, up to 5 MB</span>
-                            </div>
-                        </div>
-
-                        <div class="auth-field">
-                            <label>Avatar</label>
-                            <div class="cf-avatar-row">
-                                <div class="cf-avatar" id="avatarPreview"><i class="fa-regular fa-user"></i></div>
-                                <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden />
-                                <button type="button" class="btn btn--secondary" id="avatarPick">Choose avatar</button>
-                            </div>
+                            <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden />
                         </div>
 
                         <div class="auth-field">
                             <label for="channelName">Channel name</label>
                             <input type="text" class="auth-input auth-input--plain" id="channelName" maxlength="100"
-                                placeholder="e.g. NatureVerse" autocomplete="off" />
+                                placeholder="e.g. Umair Ali" autocomplete="off" />
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="channelHandle">Handle</label>
+                            <div class="handle-wrap">
+                                <span>@</span>
+                                <input type="text" class="auth-input" id="channelHandle" maxlength="31"
+                                    placeholder="umair-ali-cs" autocomplete="off" autocapitalize="off"
+                                    spellcheck="false" />
+                            </div>
+                            <span class="cf-hint" id="handleHint"></span>
                         </div>
 
                         <div class="auth-field">
                             <label for="channelDescription">Description</label>
-                            <textarea class="auth-input auth-input--plain" id="channelDescription" maxlength="2000"
-                                placeholder="Tell viewers what your channel is about"></textarea>
+                            <div class="cf-textarea-wrap">
+                                <textarea class="auth-input auth-input--plain" id="channelDescription" maxlength="1000"
+                                    placeholder="Tell viewers about your channel..."></textarea>
+                                <span class="cf-counter" id="descCounter">0/1000</span>
+                            </div>
                         </div>
 
-                        <div class="cf-actions">
+                        <div class="cf-footer">
+                            <a class="btn btn--outline-pill" id="channelCancel" href="#home">Cancel</a>
                             <button type="submit" class="auth-submit" id="channelSubmit">
                                 <span class="spinner"></span>
-                                <span class="btn-text" id="channelSubmitText">Save</span>
+                                <span class="btn-text" id="channelSubmitText">Save channel</span>
                             </button>
-                            <a class="btn btn--secondary" id="channelCancel" href="#home">Cancel</a>
                         </div>
                     </form>
                 </div>

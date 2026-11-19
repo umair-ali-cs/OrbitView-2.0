@@ -1,38 +1,38 @@
 /* ============================================================
-   watch.css: watch page, recommendations, edit dialog
+   watch.css: watch page, up next, edit dialog
    ============================================================ */
 
 .watch-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: 24px;
-    max-width: 1500px;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 28px;
+    max-width: 1600px;
     margin: 0 auto;
 }
 
 /* ── Player ──────────────────────────────────────────────── */
 .player-box {
     background: #000;
-    border-radius: 12px;
+    border-radius: 18px;
     overflow: hidden;
     aspect-ratio: 16 / 9;
 }
 
 .player-box video {
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
     object-fit: contain;
     background: #000;
 }
 
 .player-box--short {
-    aspect-ratio: auto;
     display: flex;
     justify-content: center;
+    aspect-ratio: auto;
+    overflow: visible;
     background: transparent;
     border-radius: 0;
-    overflow: visible;
 }
 
 .player-box--short video {
@@ -40,17 +40,29 @@
     max-width: 100%;
     height: min(78vh, 720px);
     aspect-ratio: 9 / 16;
-    border-radius: 12px;
+    border-radius: 18px;
 }
 
+/* ── Title, channel, actions ─────────────────────────────── */
+.watch-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 18px 0 14px;
+}
 
-/* ── Info ────────────────────────────────────────────────── */
 .watch-title {
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 700;
-    line-height: 1.35;
-    margin: 14px 0 12px;
+    line-height: 1.3;
     word-break: break-word;
+}
+
+.watch-owner-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .watch-bar {
@@ -64,18 +76,18 @@
 .watch-channel {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 }
 
 .watch-channel .video-card__avatar {
-    width: 44px;
-    height: 44px;
-    font-size: 16px;
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
 }
 
 .watch-channel-name {
     display: block;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
 }
 
@@ -84,32 +96,36 @@
 }
 
 .watch-subs {
-    font-size: 13px;
-    color: var(--text-secondary);
     margin-top: 2px;
+    font-size: 14px;
+    color: var(--text-secondary);
 }
 
-.watch-owner-actions {
+.watch-actions {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
 }
 
+/* ── Description box ─────────────────────────────────────── */
 .watch-desc-box {
-    margin-top: 16px;
-    padding: 12px 14px;
-    background: var(--surface);
-    border-radius: 12px;
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
 }
 
 .watch-meta {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
 }
 
 .watch-desc {
     margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-secondary);
     white-space: pre-wrap;
     word-break: break-word;
 }
@@ -123,13 +139,13 @@
 
 .watch-desc-toggle {
     margin-top: 6px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--text-secondary);
+    color: var(--accent-text);
 }
 
 .watch-desc-toggle:hover {
-    color: var(--text-primary);
+    text-decoration: underline;
 }
 
 .watch-tags {
@@ -140,8 +156,8 @@
 }
 
 .watch-tag {
-    font-size: 13px;
-    color: #3ea6ff;
+    font-size: 14px;
+    color: var(--accent-text);
 }
 
 .watch-tag:hover {
@@ -150,35 +166,34 @@
 
 /* ── Up next ─────────────────────────────────────────────── */
 .watch-side-title {
-    font-size: 16px;
+    margin-bottom: 14px;
+    font-size: 17px;
     font-weight: 700;
-    margin-bottom: 12px;
 }
 
 .rec-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
 }
 
 .rec-card {
     display: flex;
-    gap: 10px;
+    gap: 12px;
 }
 
 .rec-card__thumb {
     position: relative;
     display: block;
-    flex-shrink: 0;
-    width: 168px;
+    flex: 0 0 190px;
     aspect-ratio: 16 / 9;
-    border-radius: 10px;
     overflow: hidden;
-    background: #111;
+    border-radius: 12px;
+    background: #0a0a10;
 }
 
 .rec-card--short .rec-card__thumb {
-    width: 90px;
+    flex-basis: 96px;
     aspect-ratio: 9 / 16;
 }
 
@@ -197,8 +212,8 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 600;
     line-height: 1.3;
     word-break: break-word;
 }
@@ -206,8 +221,8 @@
 .rec-card__channel,
 .rec-card__stats {
     display: block;
-    margin-top: 3px;
-    font-size: 12px;
+    margin-top: 4px;
+    font-size: 13px;
     color: var(--text-secondary);
 }
 
@@ -237,6 +252,10 @@
 
 @media (max-width: 480px) {
     .rec-card__thumb {
-        width: 140px;
+        flex-basis: 150px;
+    }
+
+    .watch-title {
+        font-size: 20px;
     }
 }

@@ -10,22 +10,31 @@ const { uploadImage, destroyAsset } = require('../config/cloudinary');
 const router = express.Router();
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
+const HANDLE_PATTERN = /^[a-z0-9._-]{3,30}$/;
 
 // Text fields arrive as strings from multipart forms; undefined means "not sent"
+const clean = (value) => (typeof value === 'string' ? value.trim() : undefined);
+const normalizeHandle = (value) => (typeof value === 'string' ? value.trim().replace(/^@/, '').toLowerCase() : undefined);
+
 function readFields(body) {
     return {
-        name: typeof body.name === 'string' ? body.name.trim() : undefined,
-        description: typeof body.description === 'string' ? body.description.trim() : undefined,
+        name: clean(body.name),
+        description: clean(body.description),
+        handle: normalizeHandle(body.handle),
     };
 }
 
-function validateFields({ name, description }, requireName) {
-    if (requireName && name === undefined) return 'Channel name is required.';
+function validateFields({ name, description, handle }, creating) {
+    if (creating && name === undefined) return 'Channel name is required.';
     if (name !== undefined && (name.length < 1 || name.length > 100)) {
         return 'Channel name must be 1 to 100 characters.';
     }
-    if (description !== undefined && description.length > 2000) {
-        return 'Description cannot exceed 2000 characters.';
+    if (description !== undefined && description.length > 1000) {
+        return 'Description cannot exceed 1000 characters.';
+    }
+    if (creating && !handle) return 'Choose a handle for your channel.';
+    if (handle && !HANDLE_PATTERN.test(handle)) {
+        return 'Handle must be 3 to 30 characters: letters, numbers, dots, dashes or underscores.';
     }
     return null;
 }
@@ -65,6 +74,7 @@ async function buildChannel(user, isOwner) {
         id: user._id,
         username: user.username,
         name: c.name,
+        handle: c.handle || '',
         description: c.description,
         avatarUrl: c.avatar?.url || '',
         coverUrl: c.cover?.url || '',
@@ -74,6 +84,8 @@ async function buildChannel(user, isOwner) {
         isOwner,
     };
 }
+
+const handleTaken = (err) => err.code === 11000;
 
 // POST /api/channel: create my channel
 router.post('/', auth, limits.upload, uploadChannelImages, async (req, res, next) => {
@@ -91,6 +103,7 @@ router.post('/', auth, limits.upload, uploadChannelImages, async (req, res, next
 
         user.channel.hasChannel = true;
         user.channel.name = fields.name;
+        user.channel.handle = fields.handle;
         user.channel.description = fields.description || '';
         user.channel.createdAt = new Date();
         if (images.avatar) user.channel.avatar = images.avatar;
@@ -100,6 +113,8 @@ router.post('/', auth, limits.upload, uploadChannelImages, async (req, res, next
         res.status(201).json({ message: 'Channel created.', channel: await buildChannel(user, true) });
     } catch (err) {
         await Promise.all(uploaded.map((id) => destroyAsset(id, 'image'))); // undo orphaned uploads
+        // The unique index is what really guarantees no two channels share a handle
+        if (handleTaken(err)) return res.status(409).json({ message: 'That handle is already taken.' });
         next(err);
     } finally {
         removeTempFiles(req);
@@ -123,6 +138,7 @@ router.put('/', auth, limits.upload, uploadChannelImages, async (req, res, next)
 
         if (fields.name !== undefined) user.channel.name = fields.name;
         if (fields.description !== undefined) user.channel.description = fields.description;
+        if (fields.handle) user.channel.handle = fields.handle; // an empty value never clears a handle
         if (images.avatar) {
             replaced.push(user.channel.avatar?.publicId);
             user.channel.avatar = images.avatar;
@@ -139,9 +155,24 @@ router.put('/', auth, limits.upload, uploadChannelImages, async (req, res, next)
         res.json({ message: 'Channel updated.', channel: await buildChannel(user, true) });
     } catch (err) {
         await Promise.all(uploaded.map((id) => destroyAsset(id, 'image')));
+        if (handleTaken(err)) return res.status(409).json({ message: 'That handle is already taken.' });
         next(err);
     } finally {
         removeTempFiles(req);
+    }
+});
+
+// GET /api/channel/handle-available?handle=name   (declared BEFORE /:id)
+router.get('/handle-available', auth.optional, async (req, res, next) => {
+    try {
+        const handle = normalizeHandle(req.query.handle) || '';
+        if (!HANDLE_PATTERN.test(handle)) return res.json({ valid: false, available: false });
+
+        const owner = await User.findOne({ 'channel.handle': handle }).select('_id').lean();
+        // Your own current handle counts as available when you are editing
+        res.json({ valid: true, available: !owner || String(owner._id) === req.userId });
+    } catch (err) {
+        next(err);
     }
 });
 

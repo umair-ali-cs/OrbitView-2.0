@@ -54,6 +54,39 @@ function renderWatchInfo(video, isOwner) {
     renderEngagement(video, isOwner); // defined in engagement.js
 }
 
+function renderWatchInfo(video, isOwner) {
+    document.title = `${video.title} - OrbitView`;
+    $("playerBox").classList.toggle("player-box--short", video.isShort);
+    $("wTitle").textContent = video.title;
+
+    $("wAvatarSlot").replaceChildren(createAvatar(video.owner));
+    $("wChannel").textContent = video.owner.name;
+    $("wChannel").href = `#channel/${video.owner.id}`;
+    $("wSubs").textContent = plural(video.owner.subscribersCount || 0, "subscriber");
+
+    renderMeta();
+
+    const desc = $("wDesc");
+    desc.textContent = video.description;
+    desc.hidden = !video.description;
+    desc.classList.remove("expanded");
+
+    const long = video.description.length > 160 || video.description.split("\n").length > 3;
+    $("wDescToggle").hidden = !long;
+    $("wDescToggle").textContent = "...more";
+
+    $("wShare").dataset.share = videoHref(video);
+
+    $("wTags").replaceChildren(...video.tags.map((tag) => {
+        const link = el("a", "watch-tag", `#${tag}`);
+        link.href = `#search/${encodeURIComponent(tag)}`;
+        return link;
+    }));
+
+    $("wOwnerActions").hidden = !isOwner;
+    renderEngagement(video, isOwner); // defined in engagement.js
+}
+
 function createRecCard(video) {
     const card = el("article", `rec-card${video.isShort ? " rec-card--short" : ""}`);
     card.appendChild(thumbNode(video, "rec-card__thumb"));
@@ -155,7 +188,7 @@ player.addEventListener("play", async () => {
 
 $("wDescToggle").addEventListener("click", () => {
     const expanded = $("wDesc").classList.toggle("expanded");
-    $("wDescToggle").textContent = expanded ? "Show less" : "Show more";
+    $("wDescToggle").textContent = expanded ? "Show less" : "...more";
 });
 
 /* ============================================================

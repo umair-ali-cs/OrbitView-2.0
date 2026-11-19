@@ -66,6 +66,7 @@ $("chSubscribe").addEventListener("click", () => {
         channel.isSubscribed = subscribed;
         channel.subscribersCount = count;
         $("chStats").textContent = channelStatsText(channel);
+        renderAbout(channel);
         paintSubscribeButton($("chSubscribe"), subscribed);
     });
 });
@@ -141,6 +142,15 @@ function renderEngagement(video, isOwner) {
     paintSubscribeButton($("wSubscribe"), Boolean(video.isSubscribed));
 
     $("commentInput").placeholder = Auth.isLoggedIn() ? "Add a comment..." : "Sign in to add a comment...";
+
+    const me = Auth.user();
+    const slot = $("commentMe");
+    if (me) {
+        paintAvatar(slot, me); // from auth.js
+    } else {
+        slot.replaceChildren(el("i", "fa-regular fa-user"));
+        slot.style.background = "";
+    }
 }
 
 /* ============================================================
@@ -150,7 +160,7 @@ const commentState = { videoId: null, page: 1, total: 0, token: 0, ids: new Set(
 
 function updateCommentsTitle() {
     const n = commentState.total;
-    $("commentsTitle").textContent = `${n.toLocaleString()} ${n === 1 ? "Comment" : "Comments"}`;
+    $("commentsTitle").replaceChildren("Comments", el("span", "comments-count", ` · ${formatCount(n)}`));
     if (watchState.video) watchState.video.commentsCount = n;
 }
 
@@ -366,6 +376,7 @@ async function refreshChannelEngagement() {
         renderChannelSubscribe(channel);
         $("chActions").hidden = !channel.isOwner;
         $("chStats").textContent = channelStatsText(channel);
+        renderAbout(channel);
     } catch {
         // leave the page as it is
     }

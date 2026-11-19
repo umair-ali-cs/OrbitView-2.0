@@ -160,7 +160,7 @@ const channelList = mountVideoList({
     grid: $("chGrid"),
     status: $("chStatus"),
     moreBtn: $("chMore"),
-    makeCard: (video) => (channelTab.tab === "shorts" ? createShortCard(video) : createVideoCard(video)),
+    makeCard: (video) => (channelTab.tab === "shorts" ? createShortTile(video) : createVideoCard(video, { compact: true })),
     emptyText: () => (channelTab.tab === "shorts" ? "No Shorts yet." : "No videos yet."),
     fetchPage: (page) => {
         const type = channelTab.tab === "shorts" ? "short" : "video";
@@ -172,6 +172,16 @@ function selectChannelTab(tab) {
     channelTab.tab = tab;
     document.querySelectorAll(".channel-tab").forEach((t) =>
         t.classList.toggle("active", t.dataset.tab === tab));
+
+    const about = tab === "about";
+    $("chAbout").hidden = !about;
+    $("chGrid").hidden = about;
+    if (about) {
+        $("chStatus").hidden = true;
+        $("chMore").hidden = true;
+        return;
+    }
+
     $("chGrid").className = tab === "shorts" ? "shorts-grid" : "video-grid";
     channelList.reload();
 }

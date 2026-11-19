@@ -56,6 +56,12 @@ const userSchema = new mongoose.Schema(
                 default: '',
                 maxlength: [2000, 'Channel description cannot exceed 2000 characters'],
             },
+            handle: {
+                type: String,
+                trim: true,
+                lowercase: true,
+                match: [/^[a-z0-9._-]{3,30}$/, 'Handle must be 3 to 30 characters: letters, numbers, dots, dashes or underscores.'],
+            },
             avatar: { type: imageSchema, default: () => ({}) },
             cover: { type: imageSchema, default: () => ({}) },
             createdAt: { type: Date },
@@ -68,6 +74,9 @@ const userSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+// sparse: channels without a handle are not indexed, so they never collide with each other
+userSchema.index({ 'channel.handle': 1 }, { unique: true, sparse: true });
 
 // Hash the password before saving, only when it changed.
 // Validation (minlength) runs BEFORE this hook, so it checks the raw password.

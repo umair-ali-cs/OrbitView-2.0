@@ -44,6 +44,18 @@ function railButton(action, icon) {
     return button;
 }
 
+function hashtagLine(video) {
+    const line = el("p", "short-tags");
+    video.tags.slice(0, 4).forEach((tag, i) => {
+        const link = el("a", "", `#${tag}`);
+        link.href = `#search/${encodeURIComponent(tag)}`;
+        if (i > 0) line.appendChild(document.createTextNode(" "));
+        line.appendChild(link);
+    });
+    line.hidden = video.tags.length === 0;
+    return line;
+}
+
 function createSlide(video) {
     const slide = {
         video, el: el("section", "short-slide"), videoEl: null, attachTimer: null,
@@ -75,11 +87,11 @@ function createSlide(video) {
     const owner = el("div", "short-owner");
     const name = el("a", "short-owner-name", video.owner.name);
     name.href = `#channel/${video.owner.id}`;
-    slide.subBtn = el("button", "btn btn--primary short-sub", "Subscribe");
+    slide.subBtn = el("button", "btn short-sub", "Subscribe");
     slide.subBtn.type = "button";
     slide.subBtn.hidden = true; // shown once we know it is not the viewer's own channel
     owner.append(createAvatar(video.owner), name, slide.subBtn);
-    info.append(owner, el("p", "short-title", video.title));
+    info.append(owner, el("p", "short-title", video.title), hashtagLine(video));
 
     slide.barEl = el("div", "short-progress__bar");
     const progress = el("div", "short-progress");
@@ -87,8 +99,9 @@ function createSlide(video) {
 
     media.append(slide.playHint, mute, info, progress);
 
-    // The action rail
+    // The action rail: like, dislike, comments, share
     const rail = el("div", "short-rail");
+
     const commentLink = el("a", "rail-btn");
     commentLink.href = `#watch/${video.id}`; // comments live on the watch page
     commentLink.setAttribute("aria-label", "Comments");
@@ -96,7 +109,16 @@ function createSlide(video) {
     commentCircle.appendChild(el("i", "fa-regular fa-comment-dots"));
     slide.commentCount = el("span", "rail-btn__count");
     commentLink.append(commentCircle, slide.commentCount);
-    rail.append(railButton("like", "fa-thumbs-up"), railButton("dislike", "fa-thumbs-down"), commentLink);
+
+    const shareBtn = el("button", "rail-btn");
+    shareBtn.type = "button";
+    shareBtn.dataset.share = videoHref(video);
+    shareBtn.setAttribute("aria-label", "Share");
+    const shareCircle = el("span", "rail-btn__icon");
+    shareCircle.appendChild(el("i", "fa-solid fa-share"));
+    shareBtn.append(shareCircle, el("span", "rail-btn__count", "Share"));
+
+    rail.append(railButton("like", "fa-thumbs-up"), railButton("dislike", "fa-thumbs-down"), commentLink, shareBtn);
 
     slide.el.append(media, rail);
     paintRail(slide);

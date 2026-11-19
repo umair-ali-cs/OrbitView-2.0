@@ -48,6 +48,8 @@ function openCardMenu(button, items) {
 }
 
 document.addEventListener("click", (e) => {
+    const share = e.target.closest("[data-share]");
+    if (share) return copyLink(share.dataset.share);
     const button = e.target.closest(".card-menu-btn");
 
     if (button) {

@@ -274,3 +274,63 @@
         display: none;
     }
 }
+
+/* ── 12B: new look ───────────────────────────────────────── */
+.short-sub {
+    background: #fff;
+    color: #111;
+    border-color: transparent;
+}
+
+.short-sub:hover {
+    background: #e9e9ef;
+}
+
+.short-sub.subscribe-btn--on {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+}
+
+.short-progress {
+    background: rgba(255, 255, 255, .28);
+}
+
+.short-progress__bar {
+    background: #fff;
+}
+
+.short-tags {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, .82);
+}
+
+.short-tags a:hover {
+    text-decoration: underline;
+}
+
+.rail-btn__icon {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+}
+
+.rail-btn:hover .rail-btn__icon {
+    background: var(--surface);
+}
+
+.rail-btn.active .rail-btn__icon {
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+.shorts-nav__btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+    .rail-btn__icon {
+        background: rgba(0, 0, 0, .45);
+        border-color: transparent;
+    }
+}

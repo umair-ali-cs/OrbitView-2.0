@@ -1,20 +1,21 @@
 /* ============================================================
-   channel.css: buttons, channel page, channel form
+   channel.css: buttons, channel page, create/edit channel card
    ============================================================ */
 
-/* ── Shared buttons ──────────────────────────────────────── */
+/* ── Buttons (shared by every page) ──────────────────────── */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 9px 18px;
+    padding: 10px 22px;
+    border: 1.5px solid transparent;
     border-radius: var(--radius-pill);
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    border: 1px solid transparent;
-    transition: background var(--transition), border-color var(--transition);
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 
 .btn--primary {
@@ -28,7 +29,6 @@
 
 .btn--secondary {
     background: var(--surface);
-    border-color: var(--border);
     color: var(--text-primary);
 }
 
@@ -36,9 +36,14 @@
     background: var(--surface-hover);
 }
 
-/* Avatar images inside the account menu / topbar button */
-.user-dropdown__avatar {
-    overflow: hidden;
+.btn--outline-pill {
+    background: transparent;
+    border-color: #3a3a4d;
+    color: var(--text-primary);
+}
+
+.btn--outline-pill:hover {
+    background: var(--surface);
 }
 
 .user-dropdown__avatar img {
@@ -48,20 +53,14 @@
 }
 
 /* ── Channel page ────────────────────────────────────────── */
-.channel-state {
-    text-align: center;
-    color: var(--text-secondary);
-    padding: 80px 16px;
-}
-
 .channel-cover {
     width: 100%;
     aspect-ratio: 6 / 1;
-    min-height: 100px;
-    max-height: 240px;
-    border-radius: 12px;
+    min-height: 110px;
+    max-height: 260px;
     overflow: hidden;
-    background: linear-gradient(135deg, #2b1d3a, #1d2b3a 55%, #3a1d2b);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2a1f66, #3b2a99 45%, #1b1450);
 }
 
 .channel-cover img {
@@ -73,20 +72,20 @@
 .channel-head {
     display: flex;
     align-items: center;
-    gap: 24px;
-    padding: 20px 4px;
+    gap: 28px;
     flex-wrap: wrap;
+    padding: 22px 4px 20px;
 }
 
 .channel-avatar {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
+    width: 128px;
+    height: 128px;
     flex-shrink: 0;
     overflow: hidden;
+    border-radius: 50%;
     display: grid;
     place-items: center;
-    font-size: 44px;
+    font-size: 48px;
     font-weight: 700;
     color: #fff;
 }
@@ -99,48 +98,74 @@
 
 .channel-info {
     flex: 1;
-    min-width: 220px;
+    min-width: 240px;
 }
 
 .channel-info h1 {
-    font-size: 28px;
+    font-size: 38px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
+    letter-spacing: -.5px;
     word-break: break-word;
 }
 
 .channel-stats {
+    margin-top: 8px;
+    font-size: 16px;
     color: var(--text-secondary);
-    margin-top: 6px;
 }
 
-.channel-desc {
-    color: var(--text-secondary);
+.channel-desc-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 560px;
     margin-top: 10px;
-    max-width: 700px;
-    white-space: pre-wrap;
-    word-break: break-word;
+    text-align: left;
+    color: var(--text-secondary);
 }
 
-.channel-actions {
+.channel-desc-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.channel-desc-link i {
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.channel-desc-link:hover {
+    color: var(--text-primary);
+}
+
+.channel-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.channel-buttons #chActions {
     display: flex;
     gap: 10px;
 }
 
 .channel-tabs {
     display: flex;
-    gap: 8px;
+    gap: 10px;
+    margin-bottom: 26px;
     border-bottom: 1px solid var(--border-light);
-    margin-top: 8px;
 }
 
 .channel-tab {
-    padding: 12px 20px;
-    font-size: 14px;
+    margin-bottom: -1px;
+    padding: 14px 22px;
+    border-bottom: 3px solid transparent;
+    font-size: 17px;
     font-weight: 500;
     color: var(--text-secondary);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
     transition: color var(--transition);
 }
 
@@ -150,95 +175,288 @@
 
 .channel-tab.active {
     color: var(--text-primary);
-    border-bottom-color: var(--text-primary);
+    border-bottom-color: var(--accent);
 }
 
-.channel-empty {
-    text-align: center;
-    color: var(--text-secondary);
-    padding: 60px 16px;
+.channel-about {
+    max-width: 760px;
 }
 
-/* ── Channel form ────────────────────────────────────────── */
-.channel-form-wrap {
-    max-width: 640px;
-    margin: 0 auto;
-}
-
-.channel-form-wrap h2 {
-    font-size: 24px;
+.channel-about h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
     font-weight: 700;
 }
 
-.channel-form__sub {
+.channel-about__desc {
+    line-height: 1.6;
     color: var(--text-secondary);
-    margin: 6px 0 20px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.about-facts {
+    margin-top: 20px;
+    border-top: 1px solid var(--border-light);
+}
+
+.about-facts li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-secondary);
+}
+
+.about-facts i {
+    width: 20px;
+    text-align: center;
+    color: var(--accent-text);
+}
+
+/* Shorts on the channel page: tall tiles with the title and stats on top of the picture */
+.short-tile {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #0a0a10;
+}
+
+.short-tile__media {
+    position: absolute;
+    inset: 0;
+    display: block;
+}
+
+.short-tile__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 250ms ease;
+}
+
+.short-tile:hover .short-tile__media img {
+    transform: scale(1.04);
+}
+
+.short-tile::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    pointer-events: none;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .82));
+}
+
+.short-tile .thumb-duration {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+}
+
+.short-tile__caption {
+    position: absolute;
+    left: 12px;
+    right: 62px;
+    bottom: 12px;
+    z-index: 2;
+}
+
+.short-tile__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.short-tile__tag {
+    margin-top: 3px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .75);
+}
+
+.short-tile__side {
+    position: absolute;
+    right: 10px;
+    bottom: 12px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.short-tile__stat,
+.short-tile__share {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: #fff;
+}
+
+.short-tile__stat i,
+.short-tile__share i {
+    font-size: 18px;
+}
+
+.short-tile__share:hover {
+    color: var(--accent-text);
+}
+
+/* ── Create / edit channel card ──────────────────────────── */
+.cf-card {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 44px 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+}
+
+.cf-card h2 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+}
+
+.cf-sub {
+    margin: 6px 0 26px;
+    font-size: 17px;
+    color: var(--text-secondary);
 }
 
 #channelForm {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 22px;
 }
 
+.cf-media {
+    position: relative;
+    padding-bottom: 66px;
+}
+
+/* room for the avatar to overlap the cover */
 .cf-cover {
-    width: 100%;
-    aspect-ratio: 6 / 1;
-    min-height: 90px;
-    border-radius: 10px;
-    overflow: hidden;
-    background: var(--bg-elevated);
-    border: 1px dashed var(--border);
-    display: grid;
-    place-items: center;
-    color: var(--text-meta);
-}
-
-.cf-cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.cf-avatar-row {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 16px;
+    justify-content: center;
+    overflow: hidden;
+    width: 100%;
+    height: 190px;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1.5px dashed #3a3a4d;
+    border-radius: 16px;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.cf-cover__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.cf-cover__empty i {
+    font-size: 32px;
 }
 
 .cf-avatar {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    flex-shrink: 0;
-    background: var(--bg-elevated);
-    border: 1px dashed var(--border);
-    display: grid;
-    place-items: center;
-    color: var(--text-meta);
+    width: 132px;
+    height: 132px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1.5px dashed #3a3a4d;
+    border-radius: 50%;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.cf-avatar__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.cf-avatar__empty i {
     font-size: 28px;
 }
 
-.cf-avatar img {
+.cf-cover:hover,
+.cf-avatar:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+
+.cf-cover__img,
+.cf-avatar__img {
+    position: absolute;
+    inset: 0;
+}
+
+.cf-cover__img img,
+.cf-avatar__img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.cf-image-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+.handle-wrap {
+    position: relative;
+}
+
+.handle-wrap>span {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-meta);
+    pointer-events: none;
+}
+
+.handle-wrap .auth-input {
+    padding-left: 32px;
 }
 
 .cf-hint {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-meta);
 }
 
+.cf-hint.hint--ok {
+    color: #4cd08c;
+}
+
+.cf-hint.hint--bad {
+    color: #ff8080;
+}
+
 .auth-input--plain {
-    padding-left: 12px;
+    padding-left: 14px;
 }
 
 textarea.auth-input {
@@ -247,10 +465,55 @@ textarea.auth-input {
     line-height: 1.5;
 }
 
+.cf-textarea-wrap {
+    position: relative;
+}
+
+.cf-textarea-wrap textarea {
+    padding-bottom: 32px;
+}
+
+.cf-counter {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    font-size: 12px;
+    color: var(--text-meta);
+    pointer-events: none;
+}
+
+.cf-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-light);
+}
+
+.cf-footer .auth-submit {
+    width: auto;
+    padding: 12px 30px;
+    border-radius: var(--radius-pill);
+}
+
+/* Small helpers other pages use (upload page, edit-video dialog) */
+.channel-form__sub {
+    margin: 6px 0 20px;
+    color: var(--text-secondary);
+}
+
+.cf-image-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .cf-actions {
     display: flex;
-    gap: 12px;
     align-items: center;
+    gap: 12px;
 }
 
 .cf-actions .auth-submit {
@@ -258,18 +521,45 @@ textarea.auth-input {
     padding: 11px 28px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
+    .cf-card {
+        padding: 24px 18px 20px;
+        border-radius: 22px;
+    }
+
+    .cf-card h2 {
+        font-size: 28px;
+    }
+
+    .cf-cover {
+        height: 140px;
+    }
+
+    .cf-media {
+        padding-bottom: 56px;
+    }
+
+    .cf-avatar {
+        width: 112px;
+        height: 112px;
+    }
+
     .channel-head {
-        gap: 14px;
+        gap: 16px;
     }
 
     .channel-avatar {
-        width: 84px;
-        height: 84px;
-        font-size: 32px;
+        width: 92px;
+        height: 92px;
+        font-size: 34px;
     }
 
     .channel-info h1 {
-        font-size: 22px;
+        font-size: 28px;
+    }
+
+    .channel-tab {
+        padding: 12px 16px;
+        font-size: 15px;
     }
 }
