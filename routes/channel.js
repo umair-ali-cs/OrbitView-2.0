@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Video = require('../models/Video');
 const Subscription = require('../models/Subscription');
 const auth = require('../middleware/auth');
+const limits = require('../middleware/rateLimits');
 const { uploadChannelImages, removeTempFiles } = require('../middleware/upload');
 const { uploadImage, destroyAsset } = require('../config/cloudinary');
 
@@ -75,7 +76,7 @@ async function buildChannel(user, isOwner) {
 }
 
 // POST /api/channel: create my channel
-router.post('/', auth, uploadChannelImages, async (req, res, next) => {
+router.post('/', auth, limits.upload, uploadChannelImages, async (req, res, next) => {
     const uploaded = [];
     try {
         const user = await User.findById(req.userId);
@@ -106,7 +107,7 @@ router.post('/', auth, uploadChannelImages, async (req, res, next) => {
 });
 
 // PUT /api/channel: edit my channel (send only what changed)
-router.put('/', auth, uploadChannelImages, async (req, res, next) => {
+router.put('/', auth, limits.upload, uploadChannelImages, async (req, res, next) => {
     const uploaded = [];
     const replaced = [];
     try {
@@ -167,7 +168,7 @@ router.get('/:id', auth.optional, async (req, res, next) => {
 
 // PUT /api/channel/:id/subscription   body: { subscribed: true | false }
 // Sets MY subscription to this state; repeating it is harmless.
-router.put('/:id/subscription', auth, async (req, res, next) => {
+router.put('/:id/subscription', auth, limits.write, async (req, res, next) => {
     try {
         const { id } = req.params;
         const { subscribed } = req.body;

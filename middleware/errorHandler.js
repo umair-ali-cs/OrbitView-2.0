@@ -15,9 +15,25 @@ function apiNotFound(req, res) {
 function errorHandler(err, req, res, next) {
     if (res.headersSent) return next(err);
 
+    // Problems with the request body itself
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ message: 'Invalid JSON in the request.' });
+    }
+    if (err.type === 'entity.too.large') {
+        return res.status(413).json({ message: 'Request is too large.' });
+    }
+
     if (err instanceof multer.MulterError) {
         const [status, message] = MULTER_ERRORS[err.code] || [400, err.message];
         return res.status(status).json({ message });
+    }
+
+    // Mongoose: a field broke a schema rule, or an id/value had the wrong shape
+    if (err.name === 'ValidationError' && err.errors) {
+        return res.status(400).json({ message: Object.values(err.errors)[0].message });
+    }
+    if (err.name === 'CastError') {
+        return res.status(400).json({ message: 'Invalid value in the request.' });
     }
 
     // Errors we threw on purpose (upload validation, etc.)
@@ -33,6 +49,7 @@ function errorHandler(err, req, res, next) {
             : res.status(502).json({ message: 'Media storage error. Please try again.' });
     }
 
+    // Never send internals to the client
     console.error('Unhandled error:', err);
     res.status(500).json({ message: 'Something went wrong on the server.' });
 }

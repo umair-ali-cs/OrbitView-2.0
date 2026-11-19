@@ -2,6 +2,7 @@ const express = require('express');
 const Video = require('../models/Video');
 const Comment = require('../models/Comment');
 const auth = require('../middleware/auth');
+const limits = require('../middleware/rateLimits');
 
 const router = express.Router();
 
@@ -63,7 +64,7 @@ router.get('/video/:videoId', auth.optional, async (req, res, next) => {
 });
 
 /* POST /api/comments/video/:videoId   body: { text } */
-router.post('/video/:videoId', auth, async (req, res, next) => {
+router.post('/video/:videoId', auth, limits.write, async (req, res, next) => {
     try {
         const video = await getVisibleVideo(req.params.videoId, req.userId);
         if (!video) return res.status(404).json({ message: 'Video not found.' });

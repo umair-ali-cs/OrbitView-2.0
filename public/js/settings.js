@@ -102,7 +102,8 @@ $("passwordForm").addEventListener("submit", async (e) => {
     const button = $("passwordSubmit");
     setLoading(button, true);
     try {
-        await api.put("/auth/password", { currentPassword, newPassword });
+        const { token } = await api.put("/auth/password", { currentPassword, newPassword });
+        Session.save(token, Auth.user()); // other devices are signed out; this one keeps working
         $("passwordForm").reset();
         showAuthMessage("passwordMessage", "Password changed.", "success");
     } catch (err) {

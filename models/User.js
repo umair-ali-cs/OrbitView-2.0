@@ -63,6 +63,8 @@ const userSchema = new mongoose.Schema(
 
         // Embedded and capped (we keep the latest 50 in the route logic)
         watchHistory: { type: [historySchema], default: [] },
+        // Bumped when the password changes: tokens issued before the bump stop working
+        tokenVersion: { type: Number, default: 0 },
     },
     { timestamps: true }
 );
@@ -85,6 +87,7 @@ userSchema.set('toJSON', {
     transform: (doc, ret) => {
         delete ret.password;
         delete ret.__v;
+        delete ret.tokenVersion;
         return ret;
     },
 });

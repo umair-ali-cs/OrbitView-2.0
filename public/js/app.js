@@ -45,10 +45,9 @@ function showPage(page, params = []) {
     if (section) {
         section.classList.add("active");
     } else {
-        $("soonTitle").textContent = `${PAGE_TITLES[page] || "This page"} is coming soon`;
-        $("page-soon").classList.add("active");
+        $("page-notfound").classList.add("active");
     }
-
+    
     document.querySelectorAll(".sidebar [data-page]").forEach((a) =>
         a.closest(".nav-item").classList.toggle("nav-item--active", a.dataset.page === page));
     document.querySelectorAll(".bottom-nav [data-page]").forEach((a) =>

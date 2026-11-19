@@ -6,6 +6,7 @@ const Comment = require('../models/Comment');
 const Interaction = require('../models/Interaction');
 const Subscription = require('../models/Subscription');
 const auth = require('../middleware/auth');
+const limits = require('../middleware/rateLimits');
 const { serializeVideo, OWNER_FIELDS } = require('../utils/serializers');
 const { uploadVideoFields, uploadThumbnail, removeTempFiles } = require('../middleware/upload');
 const { uploadVideo, uploadImage, videoThumbnailUrl, destroyAsset } = require('../config/cloudinary');
@@ -107,7 +108,7 @@ async function getOwnedVideo(req, res) {
 /* ============================================================
    POST /api/video: upload
    ============================================================ */
-router.post('/', auth, uploadVideoFields, async (req, res, next) => {
+router.post('/', auth, limits.upload, uploadVideoFields, async (req, res, next) => {
     const uploaded = []; // { publicId, resourceType } so we can undo on failure
     try {
         const user = await User.findById(req.userId).select('channel.hasChannel');
@@ -306,7 +307,7 @@ router.post('/:id/view', auth.optional, async (req, res, next) => {
    ============================================================ */
 const REACTIONS = ['like', 'dislike', 'none'];
 
-router.put('/:id/reaction', auth, async (req, res, next) => {
+router.put('/:id/reaction', auth, limits.write, async (req, res, next) => {
     const session = await mongoose.startSession();
     try {
         const { id } = req.params;
