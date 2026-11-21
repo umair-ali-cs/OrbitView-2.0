@@ -358,7 +358,7 @@ async function showShorts(params) {
         ]);
         if (loadId !== shortsState.loadId) return;
 
-        const videos = first && first.isShort ? [first, ...feed.videos] : feed.videos;
+        const videos = first && first.isShort && first.moderationStatus !== "rejected" ? [first, ...feed.videos] : feed.videos;
         if (videos.length === 0) {
             return setShortsStatus("No Shorts yet. Upload a video and tick “This is a Short”.");
         }

@@ -24,6 +24,8 @@ function serializeVideo(v) {
         tags: v.tags,
         category: v.category,
         visibility: v.visibility,
+        moderationStatus: v.moderationStatus || 'approved',
+        moderationReason: v.moderationReason || '',
         isShort: v.isShort,
         createdAt: v.createdAt,
         owner,

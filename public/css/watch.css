@@ -259,3 +259,20 @@
         font-size: 20px;
     }
 }
+
+.mod-banner {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    background: rgba(255, 170, 0, .12);
+    border: 1px solid rgba(255, 170, 0, .35);
+    color: #ffc24d;
+}
+
+.mod-banner--bad {
+    background: rgba(255, 90, 90, .10);
+    border-color: rgba(255, 90, 90, .35);
+    color: #ff8080;
+}

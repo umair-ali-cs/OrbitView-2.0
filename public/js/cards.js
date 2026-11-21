@@ -30,7 +30,11 @@ function thumbNode(video, className, showShortBadge = false) {
 
   link.appendChild(el("span", "thumb-duration", formatDuration(video.duration)));
 
-  if (video.visibility && video.visibility !== "public") {
+  if (video.moderationStatus === "pending") {
+    link.appendChild(el("span", "thumb-badge thumb-badge--warn", "Checking"));
+  } else if (video.moderationStatus === "rejected") {
+    link.appendChild(el("span", "thumb-badge thumb-badge--bad", "Rejected"));
+  } else if (video.visibility && video.visibility !== "public") {
     // Only the owner ever receives non-public videos in a list
     link.appendChild(el("span", "thumb-badge", video.visibility));
   } else if (showShortBadge && video.isShort) {

@@ -16,16 +16,25 @@ function thumbnailTransformation(offset) {
 // Videos shorter than 2 seconds use their first frame
 const thumbnailOffset = (duration) => (duration > 2 ? 2 : 0);
 
-// Upload a video from a temp file. The thumbnail is generated during upload (eager),
-// so it never hits the free plan's 40 MB on-the-fly transformation limit.
+// Upload a video from a temp file. The thumbnail is generated during upload (eager).
+// With moderation on, Cloudinary also checks the video and notifies /api/webhooks/cloudinary.
 function uploadVideo(filePath, folder) {
-    return cloudinary.uploader.upload(filePath, {
+    const options = {
         folder,
         resource_type: 'video',
-        eager: [{ ...thumbnailTransformation(2), format: 'jpg' }], // format belongs here
+        eager: [{ ...thumbnailTransformation(2), format: 'jpg' }],
         eager_async: true,
         timeout: 120000,
-    });
+    };
+
+    if (process.env.MODERATION_ENABLED === 'true') {
+        options.moderation = process.env.MODERATION_VIDEO_RULE || 'aws_rek_video';
+        if (process.env.PUBLIC_URL) {
+            options.notification_url = `${process.env.PUBLIC_URL}/api/webhooks/cloudinary`;
+        }
+    }
+
+    return cloudinary.uploader.upload(filePath, options);
 }
 
 // Upload an image from a temp file, shrinking anything wider than maxWidth

@@ -6,7 +6,7 @@ const auth = require('../middleware/auth');
 const limits = require('../middleware/rateLimits');
 const { uploadChannelImages, removeTempFiles } = require('../middleware/upload');
 const { uploadImage, destroyAsset } = require('../config/cloudinary');
-
+const { NOT_BLOCKED, assertTextAllowed, assertImageUrlAllowed } = require('../services/moderation');
 const router = express.Router();
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -62,7 +62,7 @@ async function storeImages(req, uploaded) {
 async function buildChannel(user, isOwner) {
     const videoFilter = isOwner
         ? { owner: user._id }
-        : { owner: user._id, visibility: 'public' };
+        : { owner: user._id, visibility: 'public', ...NOT_BLOCKED };
 
     const [subscribersCount, videoCount] = await Promise.all([
         Subscription.countDocuments({ channel: user._id }),
@@ -98,8 +98,12 @@ router.post('/', auth, limits.upload, uploadChannelImages, async (req, res, next
         const fields = readFields(req.body);
         const problem = validateFields(fields, true);
         if (problem) return res.status(400).json({ message: problem });
+        await assertTextAllowed([fields.name, fields.handle, fields.description], 'channel details');
 
         const images = await storeImages(req, uploaded);
+        for (const image of [images.avatar, images.cover]) {
+            if (image) await assertImageUrlAllowed(image.url, 'image'); // the catch block removes both uploads
+        }
 
         user.channel.hasChannel = true;
         user.channel.name = fields.name;
@@ -133,8 +137,12 @@ router.put('/', auth, limits.upload, uploadChannelImages, async (req, res, next)
         const fields = readFields(req.body);
         const problem = validateFields(fields, false);
         if (problem) return res.status(400).json({ message: problem });
+        await assertTextAllowed([fields.name, fields.handle, fields.description], 'channel details');
 
         const images = await storeImages(req, uploaded);
+        for (const image of [images.avatar, images.cover]) {
+            if (image) await assertImageUrlAllowed(image.url, 'image'); // the catch block removes both uploads
+        }
 
         if (fields.name !== undefined) user.channel.name = fields.name;
         if (fields.description !== undefined) user.channel.description = fields.description;

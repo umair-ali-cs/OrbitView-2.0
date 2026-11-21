@@ -48,6 +48,8 @@ app.use(helmet({
 }));
 
 app.use(compression());
+// Cloudinary's moderation callback: must come BEFORE express.json()
+app.use('/api/webhooks', require('./routes/webhooks'));
 app.use(express.json({ limit: '10kb' })); // our JSON bodies are tiny; files go through multer
 app.use(express.static(path.join(__dirname, 'public')));
 

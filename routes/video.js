@@ -10,6 +10,7 @@ const limits = require('../middleware/rateLimits');
 const { serializeVideo, OWNER_FIELDS } = require('../utils/serializers');
 const { uploadVideoFields, uploadThumbnail, removeTempFiles } = require('../middleware/upload');
 const { uploadVideo, uploadImage, videoThumbnailUrl, destroyAsset } = require('../config/cloudinary');
+const { MODERATION_ENABLED, NOT_BLOCKED, assertTextAllowed, assertImageUrlAllowed } = require('../services/moderation');
 
 const router = express.Router();
 
@@ -124,6 +125,7 @@ router.post('/', auth, limits.upload, uploadVideoFields, async (req, res, next) 
         const { error, data } = parseMeta(req.body, true);
         if (error) return res.status(400).json({ message: error });
         const isShort = req.body.isShort === 'true';
+        await assertTextAllowed([data.title, data.description, (data.tags || []).join(' ')], 'title, description or tags');
 
         const result = await uploadVideo(videoFile.path, 'orbitview/videos');
         uploaded.push({ publicId: result.public_id, resourceType: 'video' });
@@ -141,6 +143,7 @@ router.post('/', auth, limits.upload, uploadVideoFields, async (req, res, next) 
         if (thumbFile) {
             const t = await uploadImage(thumbFile.path, 'orbitview/thumbnails', 1280);
             uploaded.push({ publicId: t.public_id, resourceType: 'image' });
+            await assertImageUrlAllowed(t.secure_url, 'thumbnail'); // on failure the catch block removes both uploads
             thumbnailUrl = t.secure_url;
             thumbnailPublicId = t.public_id;
         }
@@ -150,6 +153,7 @@ router.post('/', auth, limits.upload, uploadVideoFields, async (req, res, next) 
             owner: req.userId,
             videoUrl: result.secure_url,
             videoPublicId: result.public_id,
+            moderationStatus: MODERATION_ENABLED ? 'pending' : 'approved',
             thumbnailUrl,
             thumbnailPublicId,
             duration,
@@ -171,7 +175,7 @@ router.post('/', auth, limits.upload, uploadVideoFields, async (req, res, next) 
    ============================================================ */
 router.get('/', async (req, res, next) => {
     try {
-        const filter = { visibility: 'public', ...typeFilter(req.query.type) };
+        const filter = { visibility: 'public', ...NOT_BLOCKED, ...typeFilter(req.query.type) };
 
         if (req.query.category) {
             if (!CATEGORIES.includes(req.query.category)) {
@@ -195,7 +199,7 @@ router.get('/search', async (req, res, next) => {
         if (q.length < 2) return res.status(400).json({ message: 'Type at least 2 characters to search.' });
 
         const { limit, page, skip } = pageParams(req.query);
-        const filter = { $text: { $search: q }, visibility: 'public' };
+        const filter = { $text: { $search: q }, visibility: 'public', ...NOT_BLOCKED };
 
         const [docs, total] = await Promise.all([
             Video.find(filter, { score: { $meta: 'textScore' } })
@@ -227,7 +231,7 @@ router.get('/channel/:userId', auth.optional, async (req, res, next) => {
         if (!OBJECT_ID.test(userId)) return res.status(404).json({ message: 'Channel not found.' });
 
         const filter = { owner: userId, ...typeFilter(req.query.type) };
-        if (req.userId !== userId) filter.visibility = 'public';
+        if (req.userId !== userId) Object.assign(filter, { visibility: 'public' }, NOT_BLOCKED);
 
         res.json(await listVideos(filter, req.query));
     } catch (err) {
@@ -247,11 +251,13 @@ router.get('/:id', auth.optional, async (req, res, next) => {
         if (!video) return res.status(404).json({ message: 'Video not found.' });
 
         const isOwner = Boolean(req.userId) && String(video.owner?._id) === req.userId;
-        // Private videos look like they don't exist to everyone but the owner
-        if (video.visibility === 'private' && !isOwner) {
+
+        const blocked = ['pending', 'rejected'].includes(video.moderationStatus);
+
+        if ((video.visibility === 'private' || blocked) && !isOwner) {
             return res.status(404).json({ message: 'Video not found.' });
         }
-
+        
         const data = serializeVideo(video);
         const ownerId = data.owner.id;
 
@@ -282,7 +288,7 @@ router.post('/:id/view', auth.optional, async (req, res, next) => {
         if (!OBJECT_ID.test(id)) return res.status(404).json({ message: 'Video not found.' });
 
         const video = await Video.findOneAndUpdate(
-            { _id: id, visibility: { $in: ['public', 'unlisted'] } },
+            { _id: id, visibility: { $in: ['public', 'unlisted'] }, ...NOT_BLOCKED },
             { $inc: { views: 1 } }, // atomic: safe when many people watch at once
             { returnDocument: 'after', projection: 'views' }
         );
@@ -321,8 +327,9 @@ router.put('/:id/reaction', auth, limits.write, async (req, res, next) => {
             return res.status(400).json({ message: 'type must be "like", "dislike" or "none".' });
         }
 
-        const video = await Video.findById(id).select('owner visibility');
-        if (!video || (video.visibility === 'private' && String(video.owner) !== req.userId)) {
+        const video = await Video.findById(id).select('owner visibility moderationStatus');
+        const blocked = !video || ['pending', 'rejected'].includes(video.moderationStatus);
+        if (blocked || (video.visibility === 'private' && String(video.owner) !== req.userId)) {
             return res.status(404).json({ message: 'Video not found.' });
         }
 
@@ -379,6 +386,7 @@ router.put('/:id', auth, uploadThumbnail, async (req, res, next) => {
 
         const { error, data } = parseMeta(req.body, false);
         if (error) return res.status(400).json({ message: error });
+        await assertTextAllowed([data.title, data.description, (data.tags || []).join(' ')], 'title, description or tags');
 
         Object.assign(video, data);
 
@@ -387,6 +395,7 @@ router.put('/:id', auth, uploadThumbnail, async (req, res, next) => {
         if (thumbFile) {
             const t = await uploadImage(thumbFile.path, 'orbitview/thumbnails', 1280);
             uploaded.push({ publicId: t.public_id, resourceType: 'image' });
+            await assertImageUrlAllowed(t.secure_url, 'thumbnail');
             oldThumbnailId = video.thumbnailPublicId;
             video.thumbnailUrl = t.secure_url;
             video.thumbnailPublicId = t.public_id;

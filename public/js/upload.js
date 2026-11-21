@@ -186,8 +186,10 @@ async function submitUpload(e) {
 
     setBusy(true);
     try {
-        await api.upload("/video", data, onUploadProgress);
-        showToast("Video uploaded!");
+        const { video } = await api.upload("/video", data, onUploadProgress);
+        showToast(video.moderationStatus === "pending"
+            ? "Uploaded. Others will see it once it passes our automatic check."
+            : "Video uploaded!");
         location.hash = `channel/${Auth.user().id}`;
     } catch (err) {
         showUploadMessage(err.message);

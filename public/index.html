@@ -7,8 +7,10 @@
     <meta name="description"
         content="OrbitView is a video sharing platform: upload videos and Shorts, follow channels, like and comment." />
     <meta name="theme-color" content="#0f0f0f" />
-    <link rel="icon"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ff4d4d'/%3E%3Cpath d='M40 30l32 20-32 20z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="icon" href="Assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="Assets/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="Assets/apple-touch-icon.png" />
+    <link rel="manifest" href="Assets/site.webmanifest" />
     <title>OrbitView</title>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/auth-modal.css" />
@@ -163,6 +165,7 @@
 
                 <div class="watch-layout" id="watchView" hidden>
                     <div class="watch-primary">
+                        <div class="mod-banner" id="wModBanner" hidden></div>
                         <div class="player-box" id="playerBox">
                             <video id="watchPlayer" controls playsinline preload="metadata"></video>
                         </div>
@@ -240,7 +243,7 @@
                     </aside>
                 </div>
             </section>
-            
+
             <!-- Shorts player: #shorts or #shorts/<videoId> -->
             <section class="page" id="page-shorts">
                 <div class="shorts-page">
@@ -469,8 +472,8 @@
             <section class="page" id="page-upload">
                 <div class="upload-wrap">
                     <h2>Upload video</h2>
-                    <p class="channel-form__sub">MP4, MOV or WebM, up to 100 MB.</p>
-
+                    <p class="channel-form__sub">MP4, MOV or WebM, up to 100 MB. Videos are checked automatically;
+                        sexual, violent or hateful content isn't allowed.</p>
                     <form id="uploadForm" novalidate>
                         <div id="uploadMessage" class="auth-message"></div>
 

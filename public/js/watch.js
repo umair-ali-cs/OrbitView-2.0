@@ -6,6 +6,28 @@
 const player = $("watchPlayer");
 const watchState = { id: null, video: null, isOwner: false, viewCounted: false, loadId: 0, newThumb: null };
 
+let moderationTimer = null;
+
+// While the owner's video is still being checked, look again every few seconds
+function watchModeration(video) {
+    clearTimeout(moderationTimer);
+    if (video.moderationStatus !== "pending") return;
+
+    let tries = 0;
+    const check = async () => {
+        if (watchState.id !== video.id || ++tries > 40) return;
+        try {
+            const { video: fresh } = await api.get(`/video/${video.id}`);
+            if (fresh.moderationStatus !== "pending") return showWatch([video.id]);
+        } catch {
+            // keep trying
+        }
+        moderationTimer = setTimeout(check, 8000);
+    };
+    moderationTimer = setTimeout(check, 8000);
+}
+
+
 const viewsLabel = (n) => `${n.toLocaleString()} ${n === 1 ? "view" : "views"}`;
 
 function setWatchMessage(text) {
@@ -25,6 +47,17 @@ function renderMeta() {
 }
 
 function renderWatchInfo(video, isOwner) {
+
+    const banner = $("wModBanner");
+    banner.hidden = !video.moderationStatus || video.moderationStatus === "approved";
+    banner.classList.toggle("mod-banner--bad", video.moderationStatus === "rejected");
+    banner.textContent = video.moderationStatus === "pending"
+        ? "We're checking this video. Other people will see it once it passes automatic moderation."
+        : video.moderationStatus === "rejected"
+            ? `This video was rejected by automatic moderation (${video.moderationReason || "guidelines"}) and isn't public. You can delete it.`
+            : "";
+    $("playerBox").hidden = video.moderationStatus === "rejected";
+
     document.title = `${video.title} - OrbitView`;
     $("playerBox").classList.toggle("player-box--short", video.isShort);
     $("wTitle").textContent = video.title;
@@ -135,6 +168,7 @@ async function loadRecommendations(video, thisLoad) {
    Load / unload
    ============================================================ */
 function resetWatch() {
+    clearTimeout(moderationTimer);
     player.pause();
     player.removeAttribute("src");
     player.removeAttribute("poster");
@@ -156,13 +190,16 @@ async function showWatch(params) {
         Object.assign(watchState, { id: video.id, video, isOwner, viewCounted: false });
         setWatchMessage("");
 
-        if (video.thumbnailUrl) player.poster = video.thumbnailUrl;
-        player.src = video.videoUrl;
+        if (video.moderationStatus !== "rejected") {
+            if (video.thumbnailUrl) player.poster = video.thumbnailUrl;
+            player.src = video.videoUrl;
+        }
         renderWatchInfo(video, isOwner);
         $("watchView").hidden = false;
         startComments(video);
 
         loadRecommendations(video, thisLoad);
+        watchModeration(video);
     } catch (err) {
         if (thisLoad !== watchState.loadId) return;
         setWatchMessage(err.status === 404 ? "Video not found." : err.message);

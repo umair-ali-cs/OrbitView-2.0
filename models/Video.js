@@ -45,6 +45,9 @@ const videoSchema = new mongoose.Schema(
         tags: [{ type: String, trim: true, lowercase: true }],
         category: { type: String, enum: CATEGORIES, default: 'Other' },
         visibility: { type: String, enum: ['public', 'unlisted', 'private'], default: 'public' },
+        // Set by the moderation check. Videos made before this field existed count as approved.
+        moderationStatus: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'approved' },
+        moderationReason: { type: String, default: '' },
         isShort: { type: Boolean, default: false },
     },
     { timestamps: true } // createdAt = upload date, updatedAt = last edit

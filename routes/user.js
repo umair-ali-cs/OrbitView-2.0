@@ -5,6 +5,7 @@ const Interaction = require('../models/Interaction');
 const Subscription = require('../models/Subscription');
 const auth = require('../middleware/auth');
 const { serializeVideo, OWNER_FIELDS } = require('../utils/serializers');
+const { NOT_BLOCKED } = require('../services/moderation');
 
 const router = express.Router();
 router.use(auth); // every route below needs a signed-in user
@@ -19,7 +20,7 @@ function pageParams(query) {
 }
 
 // Videos this person may see: not private, unless they own them
-const visibleTo = (userId) => ({ $or: [{ visibility: { $ne: 'private' } }, { owner: userId }] });
+const visibleTo = (userId) => ({ ...NOT_BLOCKED, $or: [{ visibility: { $ne: 'private' } }, { owner: userId }] });
 
 /* ============================================================
    Watch history (the model keeps the latest 50, newest first)
@@ -125,7 +126,7 @@ router.get('/subscriptions/feed', async (req, res, next) => {
         if (channelIds.length === 0) return res.json({ videos: [], page, hasMore: false });
 
         // Uses the { owner, createdAt } index from the Video model
-        const docs = await Video.find({ owner: { $in: channelIds }, visibility: 'public' })
+        const docs = await Video.find({ owner: { $in: channelIds }, visibility: 'public', ...NOT_BLOCKED })
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit + 1)

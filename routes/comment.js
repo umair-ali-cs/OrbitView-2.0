@@ -3,7 +3,7 @@ const Video = require('../models/Video');
 const Comment = require('../models/Comment');
 const auth = require('../middleware/auth');
 const limits = require('../middleware/rateLimits');
-
+const { NOT_BLOCKED, assertTextAllowed } = require('../services/moderation');
 const router = express.Router();
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -28,8 +28,9 @@ function serializeComment(c, viewerId, videoOwnerId) {
 // A video this person is allowed to see (private ones: owner only), or null
 async function getVisibleVideo(id, viewerId) {
     if (!OBJECT_ID.test(id)) return null;
-    const video = await Video.findById(id).select('owner visibility');
+    const video = await Video.findById(id).select('owner visibility moderationStatus');
     if (!video) return null;
+    if (['pending', 'rejected'].includes(video.moderationStatus) && String(video.owner) !== viewerId) return null;
     if (video.visibility === 'private' && String(video.owner) !== viewerId) return null;
     return video;
 }
@@ -72,6 +73,7 @@ router.post('/video/:videoId', auth, limits.write, async (req, res, next) => {
         const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
         if (!text) return res.status(400).json({ message: 'Write something first.' });
         if (text.length > 1000) return res.status(400).json({ message: 'Comments cannot exceed 1000 characters.' });
+        await assertTextAllowed([text], 'comment');
 
         const comment = await Comment.create({ text, author: req.userId, video: video._id });
         await comment.populate('author', AUTHOR_FIELDS);

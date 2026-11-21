@@ -491,3 +491,11 @@
     text-align: center;
     color: var(--text-secondary);
 }
+
+.thumb-badge--warn {
+    background: #b7791f;
+}
+
+.thumb-badge--bad {
+    background: #b3261e;
+}
