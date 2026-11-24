@@ -1,0 +1,320 @@
+/* ============================================================
+   responsive.css: phones, tablets and short screens
+   LOAD THIS FILE LAST (after polish.css) so it can adjust every page.
+
+   Sections:
+     0. Rules that apply at every size (the root causes of the wobble)
+     1. Tablet landscape        (max-width: 1100px)
+     2. Small tablet            (max-width: 900px)
+     3. Phone and tablet portrait (max-width: 768px)  <- the big one
+     4. Phone                   (max-width: 600px)
+     5. Small phone             (max-width: 480px)
+     6. Very small phone        (max-width: 360px)
+     7. Landscape phone         (short screens)
+     8. Touch screens           (no hover)
+   ============================================================ */
+
+
+/* ── 0. Rules that apply at every size ───────────────────── */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+
+/* Removes the double-tap-to-zoom delay on touch screens */
+a, button, input, select, textarea, label { touch-action: manipulation; }
+
+img, video, svg { max-width: 100%; }
+
+/* A flex or grid child can't shrink below its content unless min-width is 0.
+   Without this, one scrolling row (category chips, Shorts row, tabs) makes the
+   whole page wider than the screen and it wobbles sideways. */
+.main-content,
+.page,
+.watch-primary,
+.watch-side,
+.video-card__meta,
+.result-card__body,
+.rec-card__meta,
+.comment__body { min-width: 0; }
+
+/* Dynamic viewport units follow the mobile browser's moving address bar.
+   Browsers that don't know "dvh" ignore these lines and keep the vh versions. */
+.layout,
+.main-content { min-height: calc(100dvh - var(--topbar-h)); }
+.sidebar { height: calc(100dvh - var(--topbar-h)); }
+
+/* Grid columns can never be wider than the screen
+   (a fixed 320px minimum overflowed on small phones) */
+.video-grid  { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.shorts-grid { grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); }
+
+/* Dialogs: centred when they fit, scrolling from the top when they don't.
+   (Plain flex centring cuts off the top of a dialog taller than the screen.) */
+.auth-overlay { align-items: flex-start; }
+.auth-modal { margin: auto; }
+.edit-modal { max-height: 92vh; max-height: 92dvh; }
+
+/* The Shorts page must not scroll the window behind it */
+body:has(#page-shorts.active) { overflow: hidden; }
+
+/* Long words and links wrap instead of pushing the page wider */
+.video-card__title,
+.result-card__title,
+.watch-title,
+.watch-desc,
+.comment__text,
+.channel-info h1,
+.channel-about__desc { overflow-wrap: anywhere; }
+
+
+/* ── 1. Tablet landscape ─────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  /* One column: video on top, "Up next" underneath */
+  .watch-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rec-card__thumb { flex-basis: 200px; }
+}
+
+
+/* ── 2. Small tablet ─────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .topbar__center { max-width: 420px; }
+  .channel-info h1 { font-size: 32px; }
+  .cf-card { padding: 28px 24px 22px; }
+  .watch-title { font-size: 22px; }
+}
+
+
+/* ── 3. Phone and tablet portrait ────────────────────────── */
+
+@media (max-width: 768px) {
+  :root { --topbar-h: 60px; }
+
+  /* Top bar: only the search icon stays in the middle */
+  .topbar {
+    gap: 6px;
+    padding: 0 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    background: var(--bg);
+    backdrop-filter: none;               /* blur on a fixed bar flickers on many phones */
+    -webkit-backdrop-filter: none;
+  }
+  .topbar__left { gap: 4px; min-width: 0; }
+  .topbar__center { flex: 0 0 auto; margin-left: auto; }
+  .topbar__right { gap: 2px; }
+  .signin-btn { padding: 8px 14px; }
+  .user-dropdown { right: -4px; min-width: 230px; max-width: calc(100vw - 20px); }
+  .mobile-search-bar {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+
+  /* Slide-in menu: sits above the bottom bar, with the dimmed backdrop below the top bar */
+  .sidebar {
+    width: min(280px, 86vw);
+    z-index: 95;
+    overscroll-behavior: contain;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .sidebar-overlay { z-index: 94; }
+
+  /* Content area and bottom bar (with room for the iPhone home indicator) */
+  .main-content { padding: 16px 12px calc(72px + env(safe-area-inset-bottom)); }
+  .bottom-nav {
+    height: calc(58px + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .toast {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+
+  /* iPhones zoom the whole page when you focus a field smaller than 16px */
+  input, select, textarea, .search-input, .auth-input { font-size: 16px; }
+
+  /* Finger-sized tap targets */
+  .card-menu-btn,
+  .toggle-pw,
+  .comment__delete { width: 40px; height: 40px; }
+  .auth-modal__close { width: 42px; height: 42px; }
+  .popup-menu { min-width: 200px; }
+
+  /* Home */
+  .chips { gap: 8px; margin: 0 -12px; padding: 2px 12px 16px; }  /* scroll right to the screen edge */
+  .chip { padding: 8px 16px; font-size: 14px; }
+  .shorts-row { margin: 0 -12px 22px; padding: 0 12px 10px; }
+  .shorts-row .short-card { width: 150px; }
+  .section-title { font-size: 17px; }
+  .video-card__title { font-size: 15px; }
+  .list-status { padding: 32px 12px; }
+  .load-more-wrap { margin-top: 24px; }
+  .load-more-wrap .btn { width: 100%; max-width: 360px; }
+
+  /* Search results */
+  .search-count { font-size: 14px; }
+  .result-card__title { font-size: 17px; }
+
+  /* Channel page: avatar beside the name, buttons underneath at full width */
+  .channel-cover { aspect-ratio: 16 / 5; min-height: 96px; border-radius: 14px; }
+  .channel-head { align-items: flex-start; gap: 14px; padding: 16px 0 14px; }
+  .channel-avatar { width: 76px; height: 76px; font-size: 28px; }
+  .channel-info { flex: 1 1 0; min-width: 0; }
+  .channel-info h1 { font-size: 24px; }
+  .channel-stats { margin-top: 4px; font-size: 14px; }
+  .channel-desc-link { max-width: 100%; margin-top: 8px; }
+  .channel-buttons { flex: 0 0 100%; }
+  .channel-buttons > .btn { flex: 1; }
+  .channel-buttons #chActions { flex: 1; display: flex; gap: 10px; }
+  .channel-buttons #chActions .btn { flex: 1; }
+  .channel-tabs { gap: 2px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+  .channel-tabs::-webkit-scrollbar { display: none; }
+  .channel-tab { padding: 12px 16px; font-size: 15px; white-space: nowrap; }
+  .channel-about h2 { font-size: 18px; }
+
+  /* Create / edit channel */
+  .cf-card { padding: 24px 16px 18px; border-radius: 22px; }
+  .cf-card h2 { font-size: 26px; }
+  .cf-sub { margin-bottom: 20px; font-size: 15px; }
+  .cf-cover { height: 130px; }
+  .cf-media { padding-bottom: 52px; }
+  .cf-avatar { width: 104px; height: 104px; }
+
+  /* Watch page: the player runs edge to edge, like on YouTube */
+  .mod-banner[hidden] + .player-box { margin: -16px -12px 0; border-radius: 0; }
+  .mod-banner[hidden] + .player-box.player-box--short { margin: 0; }
+  .player-box--short video { height: min(68vh, 560px); height: min(68dvh, 560px); }
+  .watch-title-row { gap: 10px; margin: 14px 0 12px; }
+  .watch-title { font-size: 19px; }
+  .watch-bar { gap: 12px; }
+  .watch-channel { width: 100%; gap: 12px; }
+  .watch-channel > div { flex: 1; min-width: 0; }
+  .watch-channel .video-card__avatar { width: 44px; height: 44px; font-size: 16px; }
+  .watch-channel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+  .watch-channel .subscribe-btn { margin-left: auto; }
+  .watch-actions { flex-wrap: wrap; width: 100%; gap: 8px; }
+  .reaction-btn { padding: 9px 16px; }
+  .watch-desc-box { padding: 14px; }
+
+  /* Comments */
+  .comments { margin-top: 22px; }
+  .comment-form__row { gap: 10px; }
+  .comment-me { width: 38px; height: 38px; }
+  .comment-form__actions { margin-left: 0; }
+  .comment-list { gap: 18px; }
+
+  /* Up next */
+  .rec-card__thumb { flex-basis: 160px; }
+  .rec-card--short .rec-card__thumb { flex-basis: 90px; }
+
+  /* Upload, library, settings */
+  .upload-wrap h2 { font-size: 22px; }
+  .dropzone { padding: 28px 12px; }
+  .dropzone i { font-size: 36px; }
+  .page-heading { font-size: 20px; }
+  .page-head--spaced { margin-top: 28px; }
+  .settings-wrap > h2 { font-size: 22px; }
+  .settings-card { padding: 16px; }
+
+  /* Shorts: full screen between the top bar and the bottom bar */
+  .shorts-page {
+    margin: -16px -12px calc(-72px - env(safe-area-inset-bottom));
+    height: calc(100vh - var(--topbar-h) - 58px - env(safe-area-inset-bottom));
+    height: calc(100dvh - var(--topbar-h) - 58px - env(safe-area-inset-bottom));
+  }
+  .short-info { padding: 48px 78px 14px 14px; }
+  .short-owner { gap: 8px; }
+  .short-owner-name { font-size: 14px; }
+  .short-title { font-size: 14px; }
+  .short-rail { right: 6px; bottom: 76px; gap: 12px; }
+  .rail-btn__icon { width: 44px; height: 44px; font-size: 17px; }
+  .short-mute { top: 10px; right: 10px; }
+
+  /* Dialogs */
+  .auth-overlay { padding: 10px; }
+  .auth-modal__header { padding: 20px 20px 0; }
+  .auth-modal__body { padding: 14px 20px 22px; }
+  .edit-modal .auth-modal__header { padding: 18px 16px 0; }
+  .edit-form { padding: 16px 16px 20px; }
+}
+
+
+/* ── 4. Phone ────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .video-grid { grid-template-columns: 1fr; gap: 22px; }
+  .shorts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+
+  /* Form buttons stack, with the main action on top */
+  .cf-footer { flex-direction: column-reverse; align-items: stretch; }
+  .cf-footer .btn,
+  .cf-footer .auth-submit { width: 100%; }
+  .upload-actions { flex-direction: column-reverse; align-items: stretch; }
+  .upload-actions .btn,
+  .upload-actions .auth-submit { width: 100%; }
+  .settings-card .auth-submit { width: 100%; align-self: stretch; }
+  .settings-actions .btn { flex: 1; }
+
+  .short-tile__title { font-size: 13px; }
+  .short-tile__caption { right: 54px; }
+}
+
+
+/* ── 5. Small phone ──────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .topbar {
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+
+  /* "Sign in" becomes a round icon button */
+  .signin-btn { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; }
+  .signin-btn span { display: none; }
+  .signin-btn i { font-size: 20px; }
+
+  .auth-form__title { font-size: 24px; }
+  .cf-card h2 { font-size: 24px; }
+  .reaction-btn { padding: 9px 13px; }
+  .watch-channel .subscribe-btn { padding: 9px 16px; }
+  .channel-tab { padding: 12px 14px; }
+}
+
+
+/* ── 6. Very small phone ─────────────────────────────────── */
+
+@media (max-width: 360px) {
+  .icon-btn { width: 40px; height: 40px; }
+  .chip { padding: 7px 13px; font-size: 13px; }
+  .channel-avatar { width: 64px; height: 64px; font-size: 24px; }
+  .channel-info h1 { font-size: 21px; }
+  .rec-card__thumb { flex-basis: 128px; }
+  .rec-card__title { font-size: 14px; }
+  .reaction-btn { gap: 6px; padding: 8px 11px; }
+  .short-info { padding-right: 70px; }
+}
+
+
+/* ── 7. Landscape phone (short screens) ──────────────────── */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --topbar-h: 52px; }
+  .empty-state { padding-top: 24px; }
+  .auth-modal__header { padding-top: 14px; }
+  .auth-form { gap: 10px; }
+  .auth-form__title { font-size: 22px; }
+  .auth-input { padding-top: 10px; padding-bottom: 10px; }
+}
+
+
+/* ── 8. Touch screens: no hover ──────────────────────────── */
+
+/* Hover effects "stick" after a tap on a phone, so turn the zoom effect off */
+@media (hover: none) {
+  .video-card:hover .video-card__thumb img,
+  .short-card:hover .short-card__thumb img,
+  .short-tile:hover .short-tile__media img { transform: none; }
+}
