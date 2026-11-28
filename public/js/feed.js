@@ -63,42 +63,132 @@ function mountVideoList({ grid, status, moreBtn, fetchPage, makeCard, emptyText 
     };
 }
 
+
 /* ============================================================
-   Home: category chips, Shorts row, video grid
+   Home: category chips, Shorts row, randomized video grid
    ============================================================ */
 const homeState = { category: "" };
 
 const categoryQuery = () =>
     homeState.category ? `&category=${encodeURIComponent(homeState.category)}` : "";
 
+// Store one randomized collection for the current homepage load.
+let homeVideoOrderPromise = null;
+let homeShortsOrderPromise = null;
+
+// Fisher-Yates shuffle: randomizes the complete collection.
+function shuffleVideos(videos) {
+    const shuffled = [...videos];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}
+
+// Fetch every page before shuffling to prevent duplicates
+// or missing videos between Load More pages.
+async function fetchAllVideos(type) {
+    const allVideos = [];
+    let page = 1;
+    let hasMore = true;
+
+    while (hasMore) {
+        const data = await api.get(
+            `/video?type=${type}&limit=50&page=${page}${categoryQuery()}`
+        );
+
+        const batch = Array.isArray(data.videos) ? data.videos : [];
+        allVideos.push(...batch);
+
+        hasMore = Boolean(data.hasMore);
+
+        if (!hasMore || batch.length === 0) break;
+
+        page++;
+    }
+
+    return shuffleVideos(allVideos);
+}
+
+function getHomeVideos() {
+    if (!homeVideoOrderPromise) {
+        homeVideoOrderPromise = fetchAllVideos("video");
+    }
+
+    return homeVideoOrderPromise;
+}
+
+function getHomeShorts() {
+    if (!homeShortsOrderPromise) {
+        homeShortsOrderPromise = fetchAllVideos("short");
+    }
+
+    return homeShortsOrderPromise;
+}
+
 const homeList = mountVideoList({
     grid: $("videoGrid"),
     status: $("videoStatus"),
     moreBtn: $("videoMore"),
     makeCard: createVideoCard,
-    emptyText: () => (homeState.category ? "No videos in this category yet." : "No videos yet. Be the first to upload!"),
-    fetchPage: (page) => api.get(`/video?type=video&limit=${PAGE_SIZE}&page=${page}${categoryQuery()}`),
+    emptyText: () => (
+        homeState.category
+            ? "No videos in this category yet."
+            : "No videos yet. Be the first to upload!"
+    ),
+
+    fetchPage: async (page) => {
+        const videos = await getHomeVideos();
+
+        const start = (page - 1) * PAGE_SIZE;
+        const pageVideos = videos.slice(start, start + PAGE_SIZE);
+
+        return {
+            videos: pageVideos,
+            hasMore: start + PAGE_SIZE < videos.length,
+        };
+    },
 });
 
 let shortsRequestId = 0;
+
 async function loadHomeShorts() {
     const thisRequest = ++shortsRequestId;
+
     try {
-        const { videos } = await api.get(`/video?type=short&limit=${SHORTS_ROW_SIZE}${categoryQuery()}`);
+        const videos = await getHomeShorts();
+
         if (thisRequest !== shortsRequestId) return;
-        $("shortsRow").replaceChildren(...videos.map(createShortCard));
+
+        $("shortsRow").replaceChildren(
+            ...videos.slice(0, SHORTS_ROW_SIZE).map(createShortCard)
+        );
+
         $("homeShorts").hidden = videos.length === 0;
     } catch {
-        if (thisRequest === shortsRequestId) $("homeShorts").hidden = true;
+        if (thisRequest === shortsRequestId) {
+            $("homeShorts").hidden = true;
+        }
     }
 }
 
 function syncChips() {
     document.querySelectorAll("#categoryChips .chip").forEach((chip) =>
-        chip.classList.toggle("chip--active", chip.dataset.cat === homeState.category));
+        chip.classList.toggle(
+            "chip--active",
+            chip.dataset.cat === homeState.category
+        )
+    );
 }
 
 function showHome() {
+    // Generate a fresh randomized order for this homepage visit.
+    homeVideoOrderPromise = null;
+    homeShortsOrderPromise = null;
+
     syncChips();
     homeList.reload();
     loadHomeShorts();
@@ -107,6 +197,7 @@ function showHome() {
 $("categoryChips").addEventListener("click", (e) => {
     const chip = e.target.closest(".chip");
     if (!chip) return;
+
     homeState.category = chip.dataset.cat;
     showHome();
 });
