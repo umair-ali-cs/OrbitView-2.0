@@ -80,14 +80,11 @@ models/          Mongoose schemas (users, channels, videos, comments, reactions,
 routes/          API endpoints: auth, channels, videos, engagement, library, settings
 middleware/      JWT authentication, uploads, security headers, rate limiting, error handler
 public/          Frontend: HTML shell, stylesheets, API client, router, auth modal, page scripts
-test.http        Saved API requests for testing the backend
 .env             Secrets (not committed)
 ```
 
-> Adjust folder names above if your repository differs.
 
 ---
-
 ## Getting Started
 
 ### Prerequisites
@@ -137,11 +134,6 @@ npm start
 
 Then open the address shown in the terminal.
 
----
-
-## Testing the API
-
-The `test.http` file contains saved requests for the backend (authentication, videos, engagement and more). Open it in VS Code with the REST Client extension and send the requests in order, or import the same requests into Postman.
 
 ---
 
