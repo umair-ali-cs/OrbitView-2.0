@@ -124,8 +124,6 @@ OPENAI_API_KEY=
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary credentials |
 | `OPENAI_API_KEY` | OpenAI Moderation API key |
 
-> Use the exact variable names your `config/` files read. Update this table if they differ.
-
 ### Run
 
 ```bash
